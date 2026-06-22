@@ -1,0 +1,62 @@
+{
+  "name": "rankhackers-io",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:e2e:install": "playwright install chromium",
+    "env:check": "vitest run tests/unit/env.test.ts",
+    "db:validate": "prisma validate",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "prisma db seed",
+    "db:postgres:start": "powershell -ExecutionPolicy Bypass -File scripts/postgres-local.ps1 -Action start",
+    "db:postgres:stop": "powershell -ExecutionPolicy Bypass -File scripts/postgres-local.ps1 -Action stop",
+    "db:up": "docker compose up -d --wait",
+    "db:setup": "powershell -ExecutionPolicy Bypass -File scripts/setup-database.ps1 -Reset",
+    "db:setup:docker": "npm run db:up && npm run db:migrate -- --name init && npm run db:seed",
+    "db:setup:local": "powershell -ExecutionPolicy Bypass -File scripts/setup-database.ps1",
+    "db:fix-migrate": "powershell -ExecutionPolicy Bypass -File scripts/fix-migrate-permissions.ps1",
+    "knowledge:upload": "tsx scripts/knowledge-data.ts upload",
+    "knowledge:sync": "tsx scripts/knowledge-data.ts sync",
+    "knowledge:verify": "tsx scripts/knowledge-data.ts verify",
+    "hermes:gateway": "powershell -ExecutionPolicy Bypass -File scripts/hermes-gateway.ps1",
+    "hermes:codex-setup": "powershell -ExecutionPolicy Bypass -File scripts/hermes-codex-setup.ps1",
+    "hermes:dashboard-env": "powershell -ExecutionPolicy Bypass -File scripts/hermes-dashboard-env.ps1"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "next": "16.2.7",
+    "prisma": "^6.19.3",
+    "qrcode": "^1.5.4",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.60.0",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@types/node": "^20",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.0.2",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.7",
+    "jsdom": "^29.1.1",
+    "jsqr": "^1.4.0",
+    "tsx": "^4.22.4",
+    "typescript": "^5",
+    "vitest": "^4.1.8"
+  }
+}

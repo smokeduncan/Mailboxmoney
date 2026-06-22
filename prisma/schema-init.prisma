@@ -1,0 +1,313 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+  extensions        = [vector]
+}
+
+enum UserRole {
+  REP
+  ADMIN
+  OWNER
+}
+
+enum FunnelSessionStatus {
+  active
+  converted
+  nurture
+  closed
+}
+
+enum ConversionType {
+  purchase
+  signup
+  lead
+  book_call
+  nurture
+}
+
+enum FollowUpChannel {
+  email
+  sms
+  voice
+}
+
+enum FollowUpStatus {
+  pending
+  sent
+  failed
+  cancelled
+}
+
+enum AiCallStatus {
+  scheduled
+  ringing
+  in_progress
+  completed
+  failed
+  cancelled
+}
+
+enum HermesActionStatus {
+  pending
+  allowed
+  approval_required
+  blocked
+  executed
+  failed
+}
+
+enum HermesApprovalStatus {
+  pending
+  approved
+  rejected
+}
+
+enum IntegrationProvider {
+  nas
+}
+
+enum IntegrationStatus {
+  not_connected
+  connected
+  error
+}
+
+model User {
+  id                   String                @id @default(cuid())
+  email                String                @unique
+  name                 String
+  role                 UserRole              @default(REP)
+  sponsorId            String?
+  sponsor              User?                 @relation("TeamTree", fields: [sponsorId], references: [id])
+  downline             User[]                @relation("TeamTree")
+  profile              RepProfile?
+  conversionsSponsored Conversion[]          @relation("ConversionSponsor")
+  hermesAuthorization  HermesAuthorization?
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+}
+
+model RepProfile {
+  id          String          @id @default(cuid())
+  userId      String          @unique
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  slug        String          @unique
+  displayName String
+  story       String?
+  qrCodeUrl   String?
+  sessions    FunnelSession[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+}
+
+model FunnelSession {
+  id           String              @id @default(cuid())
+  repProfileId String
+  repProfile   RepProfile          @relation(fields: [repProfileId], references: [id], onDelete: Cascade)
+  phone        String?
+  intent       String?
+  status       FunnelSessionStatus @default(active)
+  messages     Message[]
+  conversions  Conversion[]
+  followUpJobs FollowUpJob[]
+  aiCalls      AiCall[]
+  consentRecords ConsentRecord[]
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+}
+
+model Message {
+  id        String        @id @default(cuid())
+  sessionId String
+  session   FunnelSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role      String
+  content   String
+  createdAt DateTime      @default(now())
+}
+
+model Conversion {
+  id        String         @id @default(cuid())
+  sessionId String?
+  session   FunnelSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  type      ConversionType
+  amount    Float?
+  volume    Float?
+  sponsorId String
+  sponsor   User           @relation("ConversionSponsor", fields: [sponsorId], references: [id])
+  createdAt DateTime       @default(now())
+
+  @@unique([sessionId, type])
+}
+
+model KnowledgeDoc {
+  id        String                       @id @default(cuid())
+  title     String
+  content   String
+  embedding Unsupported("vector(1536)")?
+  createdAt DateTime                     @default(now())
+  updatedAt DateTime                     @updatedAt
+}
+
+model FollowUpJob {
+  id          String          @id @default(cuid())
+  sessionId   String
+  session     FunnelSession   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  scheduledAt DateTime
+  channel     FollowUpChannel
+  status      FollowUpStatus  @default(pending)
+  createdAt   DateTime        @default(now())
+}
+
+model Rebuttal {
+  id             String   @id @default(cuid())
+  title          String
+  tags           String[]
+  script         String
+  complianceNote String?
+  usageCount     Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model AiCall {
+  id                String        @id @default(cuid())
+  sessionId         String
+  session           FunnelSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  phone             String
+  status            AiCallStatus  @default(scheduled)
+  outcome           String?
+  durationSec       Int?
+  transcriptSummary String?
+  rebuttalIds       String[]
+  scheduledAt       DateTime
+  completedAt       DateTime?
+  createdAt         DateTime      @default(now())
+}
+
+model ApprovedClaim {
+  id        String   @id @default(cuid())
+  category  String
+  claimText String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ComplianceReview {
+  id         String   @id @default(cuid())
+  entityType String
+  entityId   String
+  status     String
+  notes      String?
+  reviewedBy String?
+  createdAt  DateTime @default(now())
+}
+
+model ConsentRecord {
+  id        String         @id @default(cuid())
+  sessionId String?
+  session   FunnelSession? @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  channel   String
+  granted   Boolean
+  source    String
+  createdAt DateTime       @default(now())
+
+  @@index([sessionId])
+}
+
+model CampaignAsset {
+  id        String             @id @default(cuid())
+  title     String
+  channel   String
+  status    String
+  content   String
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+  approvals CampaignApproval[]
+}
+
+model CampaignApproval {
+  id        String        @id @default(cuid())
+  assetId   String
+  asset     CampaignAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  status    String        @default("pending")
+  notes     String?
+  decidedBy String?
+  createdAt DateTime      @default(now())
+}
+
+model HermesAuthorization {
+  id          String   @id @default(cuid())
+  ownerUserId String   @unique
+  owner       User     @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model HermesAction {
+  id          String             @id @default(cuid())
+  actionType  String
+  payload     Json
+  status      HermesActionStatus @default(pending)
+  requestedBy String
+  createdAt   DateTime           @default(now())
+  approval    HermesApproval?
+  auditLogs   HermesAuditLog[]
+}
+
+model HermesApproval {
+  id        String               @id @default(cuid())
+  actionId  String               @unique
+  action    HermesAction         @relation(fields: [actionId], references: [id], onDelete: Cascade)
+  status    HermesApprovalStatus @default(pending)
+  decidedBy String?
+  notes     String?
+  createdAt DateTime             @default(now())
+  decidedAt DateTime?
+}
+
+model HermesAuditLog {
+  id        String        @id @default(cuid())
+  actionId  String?
+  action    HermesAction? @relation(fields: [actionId], references: [id], onDelete: SetNull)
+  eventType String
+  detail    Json
+  createdAt DateTime      @default(now())
+}
+
+model IntegrationConnection {
+  id            String              @id @default(cuid())
+  provider      IntegrationProvider @unique
+  status        IntegrationStatus   @default(not_connected)
+  credentials   Json?
+  lastError     String?
+  connectedAt   DateTime?
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  nasSyncState  NasSyncState?
+}
+
+model NasSyncState {
+  id             String                @id @default(cuid())
+  connectionId   String                @unique
+  connection     IntegrationConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  lastSyncedAt   DateTime?
+  cursor         String?
+  lastSyncStatus String?
+  updatedAt      DateTime              @updatedAt
+}
+
+model ExternalEvent {
+  id          String    @id @default(cuid())
+  provider    String
+  eventType   String
+  payload     Json
+  processedAt DateTime?
+  createdAt   DateTime  @default(now())
+}

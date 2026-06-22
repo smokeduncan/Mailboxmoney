@@ -1,0 +1,302 @@
+.knowledge-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% -10%, rgba(28, 167, 236, 0.16), transparent 55%),
+    radial-gradient(ellipse 60% 50% at 85% 110%, rgba(124, 108, 246, 0.12), transparent 60%),
+    var(--teal-900);
+  color: var(--ink);
+}
+
+.knowledge-shell {
+  width: min(1080px, 100%);
+  margin: 0 auto;
+  padding: clamp(24px, 5vw, 48px) clamp(18px, 4vw, 40px) 48px;
+}
+
+.knowledge-header {
+  margin-bottom: 28px;
+}
+
+.knowledge-kicker {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--teal-500);
+  margin-bottom: 10px;
+}
+
+.knowledge-header h1 {
+  font-family: var(--font-montserrat), "Montserrat", sans-serif;
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 10px;
+}
+
+.knowledge-lead {
+  color: var(--ink-soft);
+  line-height: 1.55;
+  max-width: 720px;
+}
+
+.knowledge-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+@media (min-width: 960px) {
+  .knowledge-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: start;
+  }
+}
+
+.knowledge-panel {
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: var(--glass-shadow), var(--glass-highlight);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+.knowledge-panel h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 16px;
+}
+
+.knowledge-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.knowledge-field label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.knowledge-field input,
+.knowledge-field select,
+.knowledge-field textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--ink);
+  padding: 10px 12px;
+  font: inherit;
+  transition: border-color var(--motion-duration-fast) var(--motion-ease-in-out),
+    box-shadow var(--motion-duration-fast) var(--motion-ease-in-out);
+}
+
+.knowledge-field input::placeholder,
+.knowledge-field textarea::placeholder {
+  color: var(--ink-faint);
+}
+
+.knowledge-field input:focus-visible,
+.knowledge-field select:focus-visible,
+.knowledge-field textarea:focus-visible {
+  outline: none;
+  border-color: rgba(92, 196, 245, 0.6);
+  box-shadow: var(--ring);
+}
+
+.knowledge-field textarea {
+  min-height: 140px;
+  resize: vertical;
+}
+
+.knowledge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.knowledge-button {
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 16px;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform var(--motion-duration-fast) var(--motion-ease-out),
+    box-shadow var(--motion-duration-fast) var(--motion-ease-in-out),
+    background var(--motion-duration-fast) var(--motion-ease-in-out);
+}
+
+.knowledge-button:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+.knowledge-button-primary {
+  background: linear-gradient(135deg, #1ca7ec, #3793e8);
+  color: #041018;
+  box-shadow: 0 6px 18px -8px rgba(28, 167, 236, 0.55);
+}
+
+.knowledge-button-primary:not(:disabled):hover {
+  box-shadow: var(--glow-cyan);
+}
+
+.knowledge-button-secondary {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: var(--ink);
+  border: 1px solid var(--glass-border);
+}
+
+.knowledge-button-secondary:not(:disabled):hover {
+  background: rgba(92, 196, 245, 0.12);
+  border-color: rgba(92, 196, 245, 0.4);
+}
+
+.knowledge-button-danger {
+  background: rgba(255, 92, 92, 0.16);
+  color: #ffb4b4;
+  border: 1px solid rgba(255, 92, 92, 0.25);
+}
+
+.knowledge-button-danger:not(:disabled):hover {
+  background: rgba(255, 92, 92, 0.26);
+}
+
+.knowledge-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.knowledge-status {
+  margin-top: 12px;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+
+.knowledge-hint {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+.knowledge-status-success {
+  color: var(--teal-500);
+}
+
+.knowledge-status-error {
+  color: #ffb4b4;
+}
+
+.knowledge-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.knowledge-card {
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  padding: 16px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: border-color var(--motion-duration-fast) var(--motion-ease-in-out),
+    background var(--motion-duration-fast) var(--motion-ease-in-out),
+    transform var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.knowledge-card:hover {
+  border-color: rgba(92, 196, 245, 0.35);
+  background: rgba(28, 167, 236, 0.05);
+  transform: translateY(-1px);
+}
+
+.knowledge-card-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+.knowledge-card-title {
+  font-weight: 700;
+  color: #fff;
+}
+
+.knowledge-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--green-bright);
+  background: var(--accent-grad-soft);
+  border: 1px solid rgba(92, 196, 245, 0.3);
+  padding: 4px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.knowledge-meta {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  margin-bottom: 10px;
+}
+
+.knowledge-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.knowledge-empty {
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+.knowledge-preview {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.22);
+  color: var(--ink-soft);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  max-height: 180px;
+  overflow: auto;
+}
+
+.knowledge-filter {
+  margin-bottom: 16px;
+}
+
+.knowledge-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.knowledge-filter-row select {
+  min-width: 180px;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .knowledge-panel,
+  .knowledge-card {
+    background: linear-gradient(170deg, var(--surface-2), var(--surface-1));
+  }
+}

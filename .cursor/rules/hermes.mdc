@@ -1,0 +1,18 @@
+---
+description: Rankhackers Hermes agent authorization and compliance rules
+alwaysApply: true
+---
+
+# Hermes Rules
+
+Hermes is a permissioned AI business operator for Rankhackers.io. Do not implement Hermes as unrestricted automation.
+
+- Every Hermes action must pass through a Policy Engine.
+- Policy decisions are `allowed`, `approval_required`, or `blocked`.
+- Every Hermes action and decision must write an immutable audit log entry.
+- Paid ads, SMS, AI calls, public posting, bulk outreach, external platform actions, and income/product claims require approval in v1.
+- Hermes must not modify genealogy or team-tree placement in v1.
+- Hermes must not contact leads without consent.
+- Hermes must not make unsupported income, lifestyle, health, medical, guarantee, or product-performance claims.
+- When uncertain, Hermes drafts or recommends instead of executing.
+- Owner revocation immediately disables Hermes execution.

@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rankhackers.io — AI that builds your downline while you sleep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#EAF1F8;
+    --ink-soft:#9DB1C4;
+    --teal-900:#0A0E15;
+    --teal-700:#121C28;
+    --teal-500:#1CA7EC;
+    --green:#1CA7EC;
+    --green-bright:#5CC4F5;
+    --mint:rgba(28,167,236,.15);
+    --cream:#0C1118;
+    --cream-2:#0A0F16;
+    --white:#111A26;
+    --line:rgba(255,255,255,.09);
+    --shadow:0 30px 60px -25px rgba(0,0,0,.6);
+    --shadow-sm:0 12px 30px -16px rgba(0,0,0,.55);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Montserrat',sans-serif;
+    color:var(--ink);
+    background:var(--cream);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.display{font-family:'Montserrat',sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.02em}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 26px}
+  .eyebrow{
+    font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;
+    font-weight:600;color:var(--teal-500);
+  }
+  svg{stroke-linecap:round;stroke-linejoin:round}
+
+  /* ---------- chevron logo ---------- */
+  .chev{display:flex;flex-direction:column;gap:2.5px}
+  .chev span{
+    width:22px;height:7px;
+    clip-path:polygon(0 0,50% 55%,100% 0,100% 45%,50% 100%,0 45%);
+    transition:transform .35s cubic-bezier(.2,.8,.2,1);
+  }
+  .chev span:nth-child(1){background:var(--teal-900)}
+  .chev span:nth-child(2){background:var(--teal-500)}
+  .chev span:nth-child(3){background:var(--green)}
+  .brand:hover .chev span{animation:lvlup .55s ease}
+  .brand:hover .chev span:nth-child(2){animation-delay:.07s}
+  .brand:hover .chev span:nth-child(3){animation-delay:.14s}
+  @keyframes lvlup{0%,100%{transform:translateY(0)}45%{transform:translateY(-5px)}}
+
+  /* ---------- nav ---------- */
+  nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(10,14,21,.82);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+    transition:box-shadow .3s ease, background .3s ease;
+  }
+  nav.scrolled{box-shadow:0 10px 30px -20px rgba(0,0,0,.5);background:rgba(10,14,21,.94)}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:74px}
+  .brand{display:flex;align-items:center;gap:11px;font-family:'Montserrat',sans-serif;font-weight:600;font-size:1.32rem;letter-spacing:-.02em}
+  .brand b{font-weight:600}
+  .brand i{color:var(--teal-500);font-style:normal}
+  .nav-links{display:flex;gap:34px;align-items:center}
+  .nav-links a{font-size:.93rem;font-weight:500;color:var(--ink-soft);transition:color .2s;position:relative}
+  .nav-links a::after{content:"";position:absolute;left:0;bottom:-5px;width:0;height:2px;background:var(--green);transition:width .28s ease}
+  .nav-links a:hover{color:var(--teal-700)}
+  .nav-links a:hover::after{width:100%}
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;position:relative;overflow:hidden;
+    font-family:'Montserrat';font-weight:600;font-size:.95rem;
+    padding:13px 24px;border-radius:100px;border:none;cursor:pointer;
+    transition:transform .2s ease, box-shadow .2s ease, background .2s;
+  }
+  .btn-primary,.btn-green{}
+  .btn-primary::after,.btn-green::after{
+    content:"";position:absolute;top:0;left:-130%;width:55%;height:100%;
+    background:linear-gradient(120deg,transparent,rgba(255,255,255,.4),transparent);
+    transform:skewX(-22deg);transition:left .65s ease;
+  }
+  .btn-primary:hover::after,.btn-green:hover::after{left:150%}
+  .btn-primary{background:var(--green);color:#04121C;box-shadow:var(--shadow-sm)}
+  .btn-primary:hover{transform:translateY(-2px);background:var(--green-bright);box-shadow:0 16px 34px -14px rgba(0,0,0,.5)}
+  .btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+  .btn-ghost:hover{background:var(--green);color:#04121C;border-color:var(--green);transform:translateY(-2px)}
+  .btn-green{background:var(--green);color:var(--teal-900)}
+  .btn-green:hover{transform:translateY(-2px);background:var(--green-bright)}
+  .nav-cta{display:flex;gap:12px;align-items:center}
+  .menu-btn{display:none;background:none;border:none;cursor:pointer}
+
+  /* ---------- hero (cinematic animated background) ---------- */
+  .hero{position:relative;padding:100px 0 84px;overflow:hidden;background:#0A0E15;color:#fff}
+  .hero-aurora{position:absolute;inset:0;z-index:0;overflow:hidden;filter:blur(10px)}
+  .hero-aurora span{position:absolute;mix-blend-mode:screen;opacity:.62;filter:blur(64px);will-change:transform,border-radius}
+  .hero-aurora .b1{width:560px;height:560px;background:#1CA7EC;top:-150px;left:-110px;animation:mesh1 23s ease-in-out infinite}
+  .hero-aurora .b2{width:520px;height:520px;background:#0E6CA0;bottom:-190px;right:-90px;animation:mesh2 27s ease-in-out infinite}
+  .hero-aurora .b3{width:450px;height:450px;background:#5CC4F5;top:18%;left:38%;animation:mesh3 31s ease-in-out infinite}
+  .hero-aurora .b4{width:410px;height:410px;background:#1E5C86;top:46%;left:4%;animation:mesh4 25s ease-in-out infinite}
+  .hero-aurora .b5{width:360px;height:360px;background:#2A93D6;top:-70px;right:20%;animation:mesh5 29s ease-in-out infinite}
+  @keyframes mesh1{0%,100%{transform:translate(0,0) scale(1);border-radius:48% 52% 60% 40%/55% 45% 55% 45%}50%{transform:translate(150px,100px) scale(1.22);border-radius:60% 40% 45% 55%/45% 62% 38% 60%}}
+  @keyframes mesh2{0%,100%{transform:translate(0,0) scale(1);border-radius:55% 45% 50% 50%/45% 55% 45% 55%}50%{transform:translate(-120px,-90px) scale(1.25);border-radius:42% 58% 62% 38%/58% 42% 60% 40%}}
+  @keyframes mesh3{0%,100%{transform:translate(0,0) scale(.95);border-radius:50% 50% 55% 45%/52% 48% 52% 48%}33%{transform:translate(-100px,70px) scale(1.1);border-radius:62% 38% 42% 58%/40% 60% 42% 58%}66%{transform:translate(90px,-60px) scale(.9);border-radius:40% 60% 58% 42%/60% 40% 55% 45%}}
+  @keyframes mesh4{0%,100%{transform:translate(0,0) scale(1);border-radius:52% 48% 46% 54%/50% 50% 50% 50%}50%{transform:translate(110px,-70px) scale(1.18);border-radius:44% 56% 60% 40%/56% 44% 40% 60%}}
+  @keyframes mesh5{0%,100%{transform:translate(0,0) scale(1);border-radius:50% 50% 50% 50%/55% 45% 55% 45%}50%{transform:translate(-90px,90px) scale(1.2);border-radius:60% 40% 44% 56%/42% 58% 46% 54%}}
+  .hero-veil{position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(7,11,17,.85),rgba(7,11,17,.34) 48%,rgba(7,11,17,0) 74%)}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.12);opacity:1}}
+  .hero-in{position:relative;z-index:3;display:grid;grid-template-columns:1.05fr .95fr;gap:54px;align-items:center}
+  .hero .eyebrow{color:var(--green-bright)}
+  .hero h1{font-size:clamp(2.6rem,5.3vw,4.2rem);margin:18px 0 22px;min-height:2.05em;transition:opacity .5s ease, transform .5s ease}
+  .hero h1 em{font-style:italic;color:var(--green-bright)}
+  .hero p.lede{font-size:1.16rem;color:rgba(255,255,255,.82);max-width:520px;margin-bottom:32px}
+  .hero-cta{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+  .hero .btn-primary{background:var(--green);color:var(--teal-900)}
+  .hero .btn-primary:hover{background:var(--green-bright)}
+  .hero .btn-ghost{border-color:rgba(255,255,255,.55);color:#fff}
+  .hero .btn-ghost:hover{background:#fff;color:var(--teal-900)}
+  .trust{display:flex;gap:26px;margin-top:34px;flex-wrap:wrap}
+  .trust div{font-size:.86rem;color:rgba(255,255,255,.72)}
+  .trust b{display:block;font-family:'Montserrat';font-size:1.55rem;color:#fff;font-weight:600;line-height:1}
+
+  /* hero visual: phone + chat + qr */
+  .hero-art{position:relative;display:flex;justify-content:center}
+  .phone{
+    width:300px;background:var(--white);border-radius:34px;padding:18px;
+    box-shadow:var(--shadow);border:1px solid var(--line);position:relative;z-index:3;
+    animation:floatY 6s ease-in-out infinite;
+  }
+  @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .phone-top{display:flex;align-items:center;gap:9px;padding:4px 6px 14px;border-bottom:1px solid var(--cream-2)}
+  .phone-top .chev{transform:scale(.78)}
+  .phone-top span.t{font-family:'Montserrat';font-weight:600;font-size:.98rem}
+  .phone-top .live{margin-left:auto;font-size:.66rem;font-weight:700;color:var(--teal-500);background:var(--mint);padding:3px 9px;border-radius:100px;letter-spacing:.05em}
+  .chat{padding:16px 4px 6px;display:flex;flex-direction:column;gap:11px}
+  .bub{font-size:.85rem;padding:11px 14px;border-radius:16px;max-width:84%;line-height:1.4;opacity:0;animation:bubIn .5s ease forwards}
+  .bub:nth-child(1){animation-delay:.9s}
+  .bub:nth-child(2){animation-delay:1.5s}
+  .bub:nth-child(3){animation-delay:2.1s}
+  .typing{animation-delay:2.7s}
+  @keyframes bubIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .bub.ai{background:var(--cream);color:var(--ink);border-bottom-left-radius:5px}
+  .bub.me{background:var(--green);color:#fff;align-self:flex-end;border-bottom-right-radius:5px}
+  .bub small{display:block;font-size:.66rem;opacity:.6;margin-bottom:2px;font-weight:600}
+  .typing{display:flex;gap:4px;padding:13px 14px;background:var(--cream);border-radius:16px;border-bottom-left-radius:5px;width:max-content;opacity:0;animation:bubIn .5s ease forwards}
+  .typing i{width:6px;height:6px;border-radius:50%;background:var(--teal-500);animation:blink 1.3s infinite}
+  .typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,60%,100%{opacity:.25}30%{opacity:1}}
+  .qr-card{
+    position:absolute;bottom:6px;left:-44px;z-index:4;
+    background:var(--white);border-radius:20px;padding:16px;box-shadow:var(--shadow);
+    border:1px solid var(--line);text-align:center;width:148px;
+    animation:float 5s ease-in-out infinite;
+  }
+  .qr-card .qr{width:96px;height:96px;border-radius:10px;display:block;margin:0 auto 8px}
+  .qr-card p{font-size:.7rem;font-weight:600;color:var(--ink-soft);line-height:1.25}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-14px) rotate(1deg)}}
+
+  /* ---------- category menu (scrollable) ---------- */
+  .menu{background-color:#0D1722;background-image:linear-gradient(180deg,#101C2A,#0B1320);padding:64px 0 72px;overflow:hidden;border-top:1px solid rgba(92,196,245,.16)}
+  .menu-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:30px;flex-wrap:wrap}
+  .menu-head .eyebrow{color:var(--green-bright)}
+  .menu-head h2{color:#fff;font-size:clamp(1.9rem,3.4vw,2.7rem);margin-top:10px}
+  .menu-nav{display:flex;gap:12px}
+  .mbtn{width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:#fff;cursor:pointer;display:grid;place-items:center;transition:background .25s,color .25s,border-color .25s,opacity .25s}
+  .mbtn:hover{background:#fff;color:var(--teal-900);border-color:#fff}
+  .mbtn:disabled{opacity:.28;cursor:default}
+  .mbtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+
+  .menu-track{
+    display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;
+    padding:18px 26px 34px;padding-left:max(26px,calc((100vw - 1180px)/2 + 26px));
+    -ms-overflow-style:none;scrollbar-width:none;
+  }
+  .menu-track::-webkit-scrollbar{display:none}
+
+  .menu-track .mcard{
+    position:relative;flex:0 0 auto;width:clamp(208px,60vw,250px);height:412px;
+    border-radius:22px;overflow:hidden;scroll-snap-align:start;text-decoration:none;display:block;
+    border:1px solid rgba(255,255,255,.08);box-shadow:0 26px 50px -30px rgba(0,0,0,.75);will-change:width;
+    transition:width .55s cubic-bezier(.62,.04,.12,1), box-shadow .45s, border-color .45s, opacity .6s ease, transform .6s ease;
+  }
+  .mcard:hover{width:clamp(300px,88vw,560px);z-index:5;border-color:rgba(92,196,245,.4);box-shadow:0 48px 92px -30px rgba(0,0,0,.92)}
+  .mcard-bg{position:absolute;inset:0;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+  .mcard-bg svg{position:absolute;inset:0;width:100%;height:100%}
+  .mcard:hover .mcard-bg{transform:scale(1.06)}
+  .mcard:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,12,20,.10) 22%,rgba(4,8,14,.88));pointer-events:none}
+  .mcard-body{position:absolute;inset:0;z-index:2;padding:26px;display:flex;flex-direction:column;justify-content:flex-end;gap:14px}
+  .mcard h3{font-family:'Montserrat',sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:#fff;line-height:1.08;font-size:1.15rem;white-space:nowrap;transition:font-size .55s cubic-bezier(.62,.04,.12,1),color .4s}
+  .mcard:hover h3{font-size:1.95rem;color:var(--green-bright)}
+  .mcard-detail{opacity:0;max-height:0;overflow:hidden;transform:translateY(10px);transition:opacity .45s ease .05s,transform .5s ease .05s,max-height .6s ease}
+  .mcard:hover .mcard-detail{opacity:1;max-height:220px;transform:none}
+  .mcard-detail p{color:rgba(255,255,255,.86);font-size:.97rem;line-height:1.5;width:330px;max-width:62vw;margin-bottom:20px}
+  .learn{display:inline-flex;align-items:center;gap:14px;color:#fff;font-weight:600;letter-spacing:.1em;font-size:.78rem;text-transform:uppercase;white-space:nowrap}
+  .learn i{display:block;width:42px;height:1.5px;background:#fff;position:relative;transition:width .3s}
+  .learn i:after{content:"";position:absolute;right:0;top:-3px;width:7px;height:7px;border-top:1.5px solid #fff;border-right:1.5px solid #fff;transform:rotate(45deg)}
+  .mcard:hover .learn i{width:62px}
+  .plus{position:absolute;right:22px;bottom:22px;z-index:3;width:48px;height:48px;border-radius:50%;border:1.6px solid rgba(255,255,255,.75);display:grid;place-items:center;transition:opacity .35s ease,transform .4s ease}
+  .plus svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2}
+  .mcard:hover .plus{opacity:0;transform:scale(.6);pointer-events:none}
+
+  /* ---------- section base ---------- */
+  section{padding:96px 0}
+  .center{text-align:center;max-width:680px;margin:0 auto}
+  .center h2{font-size:clamp(2rem,4vw,3rem);margin:14px 0 18px}
+  .center p{font-size:1.1rem;color:var(--ink-soft)}
+
+  /* ---------- intro / what is ---------- */
+  .intro{background:var(--white)}
+  .intro-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:60px;align-items:center}
+  .intro h2{font-size:clamp(2rem,3.6vw,2.9rem);margin:16px 0 22px}
+  .intro h2 em{font-style:italic;color:var(--teal-500)}
+  .intro p{color:var(--ink-soft);font-size:1.06rem;margin-bottom:16px}
+  .intro .stat-box{background:var(--cream);border-radius:24px;padding:34px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  .stat-box .s b{font-family:'Montserrat';font-size:2.5rem;color:var(--green-bright);font-weight:600;display:block;line-height:1}
+  .stat-box .s span{font-size:.9rem;color:var(--ink-soft);font-weight:500}
+
+  /* ---------- how it works ---------- */
+  .how{background:var(--teal-900);color:#fff}
+  .how .eyebrow{color:var(--green-bright)}
+  .how .center h2,.how .center p{color:#fff}
+  .how .center p{opacity:.78}
+  .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:64px;position:relative}
+  .steps:before{content:"";position:absolute;top:30px;left:9%;right:9%;height:2px;background:linear-gradient(90deg,var(--teal-500),var(--green))}
+  .step{text-align:center;padding:0 14px;position:relative;z-index:2}
+  .step .num{
+    width:60px;height:60px;border-radius:50%;margin:0 auto 22px;
+    background:var(--teal-900);border:2px solid var(--green);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Montserrat';font-size:1.4rem;font-weight:600;color:var(--green-bright);
+    transition:transform .3s ease, background .3s ease, color .3s ease;
+  }
+  .step:hover .num{transform:translateY(-6px) scale(1.08);background:var(--green);color:var(--teal-900)}
+  .step h3{font-size:1.18rem;margin-bottom:10px;color:#fff}
+  .step p{font-size:.9rem;color:rgba(255,255,255,.66);line-height:1.5}
+
+  /* ---------- features ---------- */
+  .feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:60px}
+  .card{
+    background:var(--white);border:1px solid var(--line);border-radius:22px;
+    padding:32px 30px;transition:transform .28s ease, box-shadow .28s ease, border-color .28s;
+  }
+  .card:hover{transform:translateY(-8px);box-shadow:var(--shadow);border-color:var(--green)}
+  .card .ic{
+    width:54px;height:54px;border-radius:15px;display:flex;align-items:center;justify-content:center;
+    background:var(--mint);margin-bottom:20px;transition:background .3s ease;
+  }
+  .card .ic svg{width:26px;height:26px;stroke:var(--green);fill:none;stroke-width:1.7;transition:transform .4s cubic-bezier(.2,.8,.2,1), stroke .3s}
+  .card:hover .ic{background:var(--green)}
+  .card:hover .ic svg{stroke:var(--teal-900);transform:scale(1.12) rotate(-4deg)}
+  .card h3{font-size:1.3rem;margin-bottom:10px}
+  .card p{color:var(--ink-soft);font-size:.96rem}
+
+  /* ---------- dashboard ---------- */
+  .dash{background:var(--cream-2)}
+  .dash-grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:56px;align-items:center}
+  .dash h2{font-size:clamp(2rem,3.6vw,2.9rem);margin:16px 0 20px}
+  .dash p{color:var(--ink-soft);font-size:1.06rem;margin-bottom:24px}
+  .dash ul{list-style:none;display:flex;flex-direction:column;gap:14px}
+  .dash li{display:flex;gap:13px;align-items:flex-start;font-size:1rem}
+  .dash li svg{flex:none;width:22px;height:22px;margin-top:2px;stroke:var(--green);fill:none;stroke-width:2.4}
+  .dash-vis{background:#0D1B27;border-radius:26px;padding:30px;box-shadow:var(--shadow);color:#fff}
+  .dash-vis .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+  .dash-vis .head b{font-family:'Montserrat';font-size:1.1rem}
+  .dash-vis .head span{font-size:.7rem;background:rgba(92,196,245,.18);color:var(--green-bright);padding:4px 11px;border-radius:100px;font-weight:600}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+  .kpi{background:rgba(255,255,255,.06);border-radius:14px;padding:15px;transition:background .25s}
+  .kpi:hover{background:rgba(255,255,255,.12)}
+  .kpi b{font-family:'Montserrat';font-size:1.6rem;display:block;line-height:1;color:var(--green-bright)}
+  .kpi span{font-size:.72rem;opacity:.7}
+  /* tree */
+  .tree{font-size:.82rem}
+  .tree .node{display:flex;align-items:center;gap:10px;padding:9px 13px;border-radius:11px;background:rgba(255,255,255,.05);margin-bottom:7px;opacity:0;transform:translateX(-14px);transition:opacity .5s ease,transform .5s ease}
+  .dash-vis.in .tree .node{opacity:1;transform:none}
+  .dash-vis.in .tree .node:nth-child(1){transition-delay:.15s}
+  .dash-vis.in .tree .node:nth-child(2){transition-delay:.3s}
+  .dash-vis.in .tree .node:nth-child(3){transition-delay:.45s}
+  .dash-vis.in .tree .node:nth-child(4){transition-delay:.6s}
+  .dash-vis.in .tree .node:nth-child(5){transition-delay:.75s}
+  .tree .node .dot{width:9px;height:9px;border-radius:50%;flex:none}
+  .tree .node b{font-weight:600}
+  .tree .node em{margin-left:auto;font-style:normal;opacity:.7;font-size:.74rem}
+  .tree .child{margin-left:26px}
+  .tree .child2{margin-left:52px}
+
+  /* ---------- testimonials ---------- */
+  .tnotes{background:var(--white)}
+  .quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:56px}
+  .quote{background:var(--cream);border-radius:22px;padding:30px 28px;display:flex;flex-direction:column;transition:transform .28s ease,box-shadow .28s ease}
+  .quote:hover{transform:translateY(-6px);box-shadow:var(--shadow-sm)}
+  .stars{color:var(--green);font-size:1rem;letter-spacing:2px;margin-bottom:14px}
+  .quote p{font-size:1rem;color:var(--ink);font-family:'Montserrat';font-weight:400;line-height:1.45;margin-bottom:22px;flex:1}
+  .who{display:flex;align-items:center;gap:13px}
+  .who .av{width:42px;height:42px;border-radius:50%;background:var(--green);color:#04121C;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.95rem}
+  .who b{font-size:.92rem;display:block}
+  .who span{font-size:.8rem;color:var(--ink-soft)}
+
+  /* ---------- final cta ---------- */
+  .cta{padding:0 0 96px}
+  .cta-box{
+    background:linear-gradient(135deg,#0A1A28,#0F3450);
+    border-radius:34px;padding:72px 50px;text-align:center;position:relative;overflow:hidden;
+  }
+  .cta-box .glow{position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(92,196,245,.3),transparent 60%);right:-160px;bottom:-200px;animation:pulse 9s ease-in-out infinite}
+  .cta-box h2{position:relative;font-size:clamp(2.1rem,4vw,3.2rem);color:#fff;margin-bottom:18px}
+  .cta-box h2 em{font-style:italic;color:var(--green-bright)}
+  .cta-box p{position:relative;color:rgba(255,255,255,.82);font-size:1.12rem;max-width:520px;margin:0 auto 32px}
+  .cta-box .hero-cta{position:relative;justify-content:center}
+
+  /* ---------- footer ---------- */
+  footer{background:var(--teal-900);color:rgba(255,255,255,.7);padding:56px 0 30px}
+  .foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:36px;padding-bottom:40px;border-bottom:1px solid rgba(255,255,255,.12)}
+  .foot-brand .brand{color:#fff;margin-bottom:14px}
+  .foot-brand p{font-size:.92rem;max-width:280px}
+  footer h4{color:#fff;font-size:.82rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:16px;font-weight:600}
+  footer ul{list-style:none;display:flex;flex-direction:column;gap:11px}
+  footer ul a{font-size:.92rem;transition:color .2s}
+  footer ul a:hover{color:var(--green-bright)}
+  .foot-bot{display:flex;justify-content:space-between;padding-top:26px;font-size:.82rem;flex-wrap:wrap;gap:12px}
+
+  /* ---------- reveal ---------- */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.in{opacity:1;transform:none}
+  .hero h1,.hero .eyebrow,.hero .lede,.hero .hero-cta,.hero .trust{opacity:0;animation:rise .8s ease forwards}
+  .hero .eyebrow{animation-delay:.05s}.hero h1{animation-delay:.18s}.hero .lede{animation-delay:.34s}
+  .hero .hero-cta{animation-delay:.48s}.hero .trust{animation-delay:.6s}
+  .hero-art{opacity:0;animation:rise .9s ease .4s forwards}
+  @keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+
+  @media(prefers-reduced-motion:reduce){
+    *{animation-duration:.001s!important;transition-duration:.001s!important}
+  }
+
+  /* ---------- responsive ---------- */
+  @media(max-width:900px){
+    .nav-links{display:none}.menu-btn{display:block}
+    .hero-in,.intro-grid,.dash-grid{grid-template-columns:1fr;gap:44px}
+    .hero-art{order:-1}
+    .steps{grid-template-columns:1fr 1fr;gap:34px 14px}.steps:before{display:none}
+    .feat-grid,.quotes{grid-template-columns:1fr}
+    .foot-grid{grid-template-columns:1fr 1fr}
+    section{padding:70px 0}
+  }
+  @media(max-width:540px){
+    .steps{grid-template-columns:1fr}
+    .intro .stat-box,.kpis{grid-template-columns:1fr 1fr}
+    .nav-cta .btn-ghost{display:none}
+    .foot-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="wrap nav-in">
+    <a href="#" class="brand"><span class="chev"><span></span><span></span><span></span></span><b>Rankhackers</b><i>.io</i></a>
+    <div class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#stories">Stories</a>
+    </div>
+    <div class="nav-cta">
+      <a href="#" class="btn btn-ghost">Log in</a>
+      <a href="#cta" class="btn btn-primary">Start free</a>
+    </div>
+    <button class="menu-btn" aria-label="Menu">
+      <svg width="26" height="26" stroke="#13231F" fill="none" stroke-width="2"><path d="M3 7h20M3 13h20M3 19h20"/></svg>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-aurora"><span class="b1"></span><span class="b2"></span><span class="b3"></span><span class="b4"></span><span class="b5"></span></div>
+  <div class="hero-veil"></div>
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <span class="eyebrow">AI lead engine for network marketers</span>
+      <h1 id="heroHead">Stop chasing prospects.<br><em>Let AI close them.</em></h1>
+      <p class="lede">Rankhackers.io turns a single QR code into a 24/7 AI recruiter — qualifying leads, answering objections, signing customers and reps under you, and following up with the fence-sitters automatically.</p>
+      <div class="hero-cta">
+        <a href="#cta" class="btn btn-primary">Get your AI funnel &rarr;</a>
+        <a href="#how" class="btn btn-ghost">See how it works</a>
+      </div>
+      <div class="trust">
+        <div><b>24/7</b>AI that never sleeps</div>
+        <div><b>3.4&times;</b>avg. lead-to-signup lift</div>
+        <div><b>0</b>cold DMs sent by you</div>
+      </div>
+    </div>
+
+    <div class="hero-art">
+      <div class="phone">
+        <div class="phone-top">
+          <span class="chev"><span></span><span></span><span></span></span>
+          <span class="t">Rank Assistant</span>
+          <span class="live">&#9679; LIVE</span>
+        </div>
+        <div class="chat">
+          <div class="bub ai"><small>AI</small>Hey Marcus &#128075; saw you scanned the code &mdash; curious about the product, or the income side?</div>
+          <div class="bub me">Honestly both, but I'm skeptical about these things</div>
+          <div class="bub ai"><small>AI</small>Totally fair. Quick question &mdash; are you looking to feel better day-to-day, or build something on the side? I'll point you to exactly what fits.</div>
+          <div class="typing"><i></i><i></i><i></i></div>
+        </div>
+      </div>
+      <div class="qr-card">
+        <svg class="qr" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="QR code">
+          <rect width="100" height="100" fill="#fff"/>
+          <g fill="#0A0E15">
+            <rect x="6" y="6" width="26" height="26"/><rect x="12" y="12" width="14" height="14" fill="#fff"/><rect x="16" y="16" width="6" height="6" fill="#0A0E15"/>
+            <rect x="68" y="6" width="26" height="26"/><rect x="74" y="12" width="14" height="14" fill="#fff"/><rect x="78" y="16" width="6" height="6" fill="#0A0E15"/>
+            <rect x="6" y="68" width="26" height="26"/><rect x="12" y="74" width="14" height="14" fill="#fff"/><rect x="16" y="78" width="6" height="6" fill="#0A0E15"/>
+            <rect x="40" y="6" width="6" height="6"/><rect x="52" y="6" width="6" height="6"/><rect x="40" y="18" width="6" height="6"/>
+            <rect x="6" y="40" width="6" height="6"/><rect x="18" y="40" width="6" height="6"/><rect x="30" y="40" width="6" height="6"/><rect x="42" y="40" width="6" height="6"/>
+            <rect x="54" y="40" width="6" height="6"/><rect x="66" y="40" width="6" height="6"/><rect x="78" y="40" width="6" height="6"/><rect x="90" y="40" width="4" height="6"/>
+            <rect x="40" y="52" width="6" height="6"/><rect x="52" y="52" width="6" height="6"/><rect x="64" y="52" width="6" height="6"/><rect x="78" y="52" width="6" height="6"/>
+            <rect x="40" y="64" width="6" height="6"/><rect x="58" y="64" width="6" height="6"/><rect x="70" y="64" width="6" height="6"/><rect x="88" y="64" width="6" height="6"/>
+            <rect x="40" y="76" width="6" height="6"/><rect x="52" y="82" width="6" height="6"/><rect x="64" y="76" width="6" height="6"/><rect x="76" y="82" width="6" height="6"/><rect x="88" y="76" width="6" height="6"/>
+          </g>
+        </svg>
+        <p>Scan &rarr; meet your<br>AI in seconds</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- CATEGORY MENU -->
+<section class="menu" id="explore">
+  <div class="wrap menu-head">
+    <div>
+      <span class="eyebrow">The platform</span>
+      <h2>One system. Every play.</h2>
+    </div>
+    <div class="menu-nav">
+      <button class="mbtn" id="mPrev" aria-label="Scroll left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="mbtn" id="mNext" aria-label="Scroll right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+
+  <div class="menu-track" id="menuTrack">
+
+    <a class="mcard reveal" href="#features">
+      <div class="mcard-bg">
+        <svg viewBox="0 0 560 412" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="b1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0C1E30"/><stop offset="1" stop-color="#0A1119"/></linearGradient>
+            <radialGradient id="g1" cx="52%" cy="40%" r="58%"><stop offset="0" stop-color="#1CA7EC" stop-opacity=".45"/><stop offset="1" stop-color="#1CA7EC" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect width="560" height="412" fill="url(#b1)"/>
+          <ellipse cx="300" cy="150" rx="250" ry="190" fill="url(#g1)"/>
+          <rect x="168" y="116" width="210" height="130" rx="30" fill="none" stroke="#1CA7EC" stroke-width="3" opacity=".4"/>
+          <rect x="206" y="150" width="210" height="130" rx="30" fill="rgba(10,22,36,.55)" stroke="#5CC4F5" stroke-width="3"/>
+          <path d="M250 280 v34 l34 -34" fill="#5CC4F5"/>
+          <g fill="#5CC4F5"><circle cx="270" cy="215" r="9"/><circle cx="311" cy="215" r="9"/><circle cx="352" cy="215" r="9"/></g>
+          <path d="M430 96 l9 24 l24 9 l-24 9 l-9 24 l-9 -24 l-24 -9 l24 -9 z" fill="#1CA7EC" opacity=".85"/>
+          <circle cx="150" cy="305" r="5" fill="#5CC4F5" opacity=".6"/>
+          <circle cx="470" cy="255" r="4" fill="#1CA7EC" opacity=".5"/>
+        </svg>
+      </div>
+      <div class="mcard-body">
+        <h3>AI Chat<br>Closer</h3>
+        <div class="mcard-detail">
+          <p>Go beyond cold DMs with a 24/7 AI agent that qualifies leads, answers objections, and closes &mdash; trained on your products and your story.</p>
+          <span class="learn">Learn more <i></i></span>
+        </div>
+      </div>
+      <span class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+    </a>
+
+    <a class="mcard reveal" href="#features">
+      <div class="mcard-bg">
+        <svg viewBox="0 0 560 412" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="b6" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B2236"/><stop offset="1" stop-color="#0A1018"/></linearGradient>
+            <radialGradient id="g6" cx="50%" cy="48%" r="56%"><stop offset="0" stop-color="#1CA7EC" stop-opacity=".42"/><stop offset="1" stop-color="#1CA7EC" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect width="560" height="412" fill="url(#b6)"/>
+          <ellipse cx="290" cy="200" rx="240" ry="185" fill="url(#g6)"/>
+          <g stroke="#5CC4F5" stroke-width="2" opacity=".45" stroke-dasharray="2 9">
+            <line x1="290" y1="206" x2="160" y2="127"/>
+            <line x1="290" y1="206" x2="290" y2="83"/>
+            <line x1="290" y1="206" x2="420" y2="127"/>
+            <line x1="290" y1="206" x2="180" y2="313"/>
+            <line x1="290" y1="206" x2="400" y2="313"/>
+          </g>
+          <g fill="none" stroke="#5CC4F5" stroke-width="3">
+            <rect x="143" y="110" width="34" height="34" rx="9"/>
+            <rect x="273" y="66" width="34" height="34" rx="9"/>
+            <rect x="403" y="110" width="34" height="34" rx="9"/>
+            <rect x="163" y="296" width="34" height="34" rx="9"/>
+            <rect x="383" y="296" width="34" height="34" rx="9"/>
+          </g>
+          <g fill="#1CA7EC" opacity=".85"><circle cx="160" cy="127" r="5"/><circle cx="290" cy="83" r="5"/><circle cx="420" cy="127" r="5"/><circle cx="180" cy="313" r="5"/><circle cx="400" cy="313" r="5"/></g>
+          <circle cx="290" cy="206" r="27" fill="#1CA7EC"/>
+          <path d="M281 193 L281 219 L305 206 Z" fill="#0A1119"/>
+          <g fill="none" stroke="#5CC4F5">
+            <path d="M324 176 A 48 48 0 0 1 324 236" stroke-width="3" opacity=".7"/>
+            <path d="M341 162 A 72 72 0 0 1 341 250" stroke-width="2.5" opacity=".4"/>
+          </g>
+        </svg>
+      </div>
+      <div class="mcard-body">
+        <h3>Done-For-You<br>Ads</h3>
+        <div class="mcard-detail">
+          <p>Fully managed paid campaigns across Facebook, Instagram, TikTok, and more &mdash; driving a steady stream of fresh, qualified leads into your funnel.</p>
+          <span class="learn">Learn more <i></i></span>
+        </div>
+      </div>
+      <span class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+    </a>
+
+    <a class="mcard reveal" href="#features">
+      <div class="mcard-bg">
+        <svg viewBox="0 0 560 412" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="b2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B2236"/><stop offset="1" stop-color="#0A1018"/></linearGradient>
+            <radialGradient id="g2" cx="50%" cy="26%" r="55%"><stop offset="0" stop-color="#5CC4F5" stop-opacity=".4"/><stop offset="1" stop-color="#5CC4F5" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect width="560" height="412" fill="url(#b2)"/>
+          <ellipse cx="290" cy="120" rx="240" ry="170" fill="url(#g2)"/>
+          <g fill="#1CA7EC" opacity=".9">
+            <rect x="232" y="66" width="30" height="30" rx="6"/>
+            <rect x="272" y="66" width="16" height="16" rx="4"/>
+            <rect x="298" y="66" width="30" height="30" rx="6"/>
+            <rect x="232" y="106" width="16" height="16" rx="4"/>
+            <rect x="258" y="106" width="30" height="30" rx="6"/>
+            <rect x="318" y="106" width="10" height="10" rx="3" fill="#5CC4F5"/>
+            <rect x="298" y="124" width="14" height="14" rx="4"/>
+          </g>
+          <path d="M236 150 C 244 232, 282 252, 290 304" fill="none" stroke="#5CC4F5" stroke-width="3" opacity=".7"/>
+          <path d="M326 150 C 318 232, 300 252, 292 304" fill="none" stroke="#5CC4F5" stroke-width="3" opacity=".7"/>
+          <line x1="281" y1="150" x2="289" y2="300" stroke="#1CA7EC" stroke-width="2" opacity=".4"/>
+          <circle cx="291" cy="316" r="13" fill="#1CA7EC"/>
+          <circle cx="291" cy="316" r="23" fill="none" stroke="#5CC4F5" stroke-width="2" opacity=".5"/>
+        </svg>
+      </div>
+      <div class="mcard-body">
+        <h3>QR<br>Funnels</h3>
+        <div class="mcard-detail">
+          <p>One scan opens a branded landing page and live AI chat. Generate a unique code for every rep, post, and event.</p>
+          <span class="learn">Learn more <i></i></span>
+        </div>
+      </div>
+      <span class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+    </a>
+
+    <a class="mcard reveal" href="#features">
+      <div class="mcard-bg">
+        <svg viewBox="0 0 560 412" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="b3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0C2032"/><stop offset="1" stop-color="#0A1119"/></linearGradient>
+            <radialGradient id="g3" cx="50%" cy="48%" r="52%"><stop offset="0" stop-color="#1CA7EC" stop-opacity=".4"/><stop offset="1" stop-color="#1CA7EC" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect width="560" height="412" fill="url(#b3)"/>
+          <ellipse cx="290" cy="200" rx="230" ry="190" fill="url(#g3)"/>
+          <circle cx="290" cy="200" r="150" fill="none" stroke="#1CA7EC" stroke-width="2" opacity=".16"/>
+          <circle cx="290" cy="200" r="105" fill="none" stroke="#5CC4F5" stroke-width="2" opacity=".35"/>
+          <circle cx="290" cy="200" r="62" fill="none" stroke="#5CC4F5" stroke-width="3" opacity=".6"/>
+          <path d="M302 150 L268 206 L292 206 L282 258 L320 196 L296 196 Z" fill="#1CA7EC"/>
+          <circle cx="395" cy="200" r="6" fill="#5CC4F5"/>
+          <circle cx="290" cy="95" r="5" fill="#1CA7EC" opacity=".75"/>
+          <circle cx="185" cy="200" r="4" fill="#5CC4F5" opacity=".6"/>
+          <circle cx="356" cy="305" r="4" fill="#1CA7EC" opacity=".5"/>
+        </svg>
+      </div>
+      <div class="mcard-body">
+        <h3>Smart<br>Follow-up</h3>
+        <div class="mcard-detail">
+          <p>Automatic, well-timed nudges re-engage the maybes and no-shows &mdash; so no warm lead ever slips through the cracks.</p>
+          <span class="learn">Learn more <i></i></span>
+        </div>
+      </div>
+      <span class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+    </a>
+
+    <a class="mcard reveal" href="#dashboard">
+      <div class="mcard-bg">
+        <svg viewBox="0 0 560 412" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="b4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B2034"/><stop offset="1" stop-color="#0A1018"/></linearGradient>
+            <radialGradient id="g4" cx="50%" cy="30%" r="58%"><stop offset="0" stop-color="#1CA7EC" stop-opacity=".4"/><stop offset="1" stop-color="#1CA7EC" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect width="560" height="412" fill="url(#b4)"/>
+          <ellipse cx="290" cy="130" rx="240" ry="180" fill="url(#g4)"/>
+          <g stroke="#5CC4F5" stroke-width="2.5" fill="none" opacity=".55">
+            <path d="M290 110 V160 H210 V202"/>
+            <path d="M290 160 H370 V202"/>
+            <path d="M210 232 V272 H160 V302"/>
+            <path d="M210 272 H260 V302"/>
+            <path d="M370 232 V272 H320 V302"/>
+            <path d="M370 272 H420 V302"/>
+          </g>
+          <circle cx="290" cy="96" r="16" fill="#1CA7EC"/>
+          <g fill="#5CC4F5"><circle cx="210" cy="216" r="13"/><circle cx="370" cy="216" r="13"/></g>
+          <g fill="#1CA7EC" opacity=".88"><circle cx="160" cy="314" r="10"/><circle cx="260" cy="314" r="10"/><circle cx="320" cy="314" r="10"/><circle cx="420" cy="314" r="10"/></g>
+        </svg>
+      </div>
+      <div class="mcard-body">
+        <h3>Team<br>Tree</h3>
+        <div class="mcard-detail">
+          <p>Watch sign-ups, sales volume, and your full downline hierarchy update live &mdash; by leg and by person.</p>
+          <span class="learn">Learn more <i></i></span>
+        </div>
+      </div>
+      <span class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+    </a>
+
+    <a class="mcard reveal" href="#features">
+      <div class="mcard-bg">
+        <svg viewBox="0 0 560 412" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="b5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0C1E30"/><stop offset="1" stop-color="#0A1119"/></linearGradient>
+            <radialGradient id="g5" cx="50%" cy="42%" r="56%"><stop offset="0" stop-color="#5CC4F5" stop-opacity=".38"/><stop offset="1" stop-color="#5CC4F5" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect width="560" height="412" fill="url(#b5)"/>
+          <ellipse cx="290" cy="160" rx="240" ry="180" fill="url(#g5)"/>
+          <rect x="168" y="140" width="124" height="124" rx="28" fill="none" stroke="#5CC4F5" stroke-width="3"/>
+          <rect x="268" y="160" width="124" height="124" rx="28" fill="rgba(10,22,36,.5)" stroke="#1CA7EC" stroke-width="3"/>
+          <circle cx="290" cy="212" r="14" fill="#1CA7EC"/>
+          <path d="M110 112 H196" stroke="#5CC4F5" stroke-width="3" stroke-dasharray="2 12" opacity=".6"/>
+          <path d="M364 300 H452" stroke="#5CC4F5" stroke-width="3" stroke-dasharray="2 12" opacity=".6"/>
+          <circle cx="110" cy="112" r="6" fill="#1CA7EC"/>
+          <circle cx="452" cy="300" r="6" fill="#1CA7EC"/>
+        </svg>
+      </div>
+      <div class="mcard-body">
+        <h3>Plug-in<br>Integrations</h3>
+        <div class="mcard-detail">
+          <p>Connect your back office, CRM, and sign-up flows so every conversion lands under the right sponsor automatically.</p>
+          <span class="learn">Learn more <i></i></span>
+        </div>
+      </div>
+      <span class="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+    </a>
+
+  </div>
+</section>
+
+<!-- INTRO -->
+<section class="intro" id="about">
+  <div class="wrap intro-grid">
+    <div class="reveal">
+      <span class="eyebrow">What is Rankhackers.io?</span>
+      <h2>Your best closer, <em>cloned and automated.</em></h2>
+      <p>Top earners don't win because they message more people &mdash; they win because they never drop a lead and always know what to say. Most distributors burn out doing the opposite: manual DMs, slow follow-up, leads gone cold.</p>
+      <p>Rankhackers.io gives every rep on your team an AI agent trained on your products and your story. It greets the prospect, qualifies them, routes them to <strong>buy</strong> or <strong>join</strong>, and keeps warming the maybes &mdash; so your pipeline grows even on the days you log off.</p>
+    </div>
+    <div class="stat-box reveal">
+      <div class="s"><b data-count="92" data-suffix="%">0</b><span>of MLM prospects are lost to slow or no follow-up</span></div>
+      <div class="s"><b>5 min</b><span>response window where leads are 8&times; more likely to convert</span></div>
+      <div class="s"><b>1 QR</b><span>powers your whole funnel &mdash; landing page to live chat</span></div>
+      <div class="s"><b>&infin;</b><span>conversations handled at once, in your voice</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow">How it works</span>
+      <h2>One scan. A full funnel.</h2>
+      <p>From the moment a prospect scans your code, the AI runs the playbook your top earners wish they had time for.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><div class="num">1</div><h3>The Hook</h3><p>A prospect scans your QR code on a landing page, card, or post and lands in a friendly AI chat.</p></div>
+      <div class="step reveal"><div class="num">2</div><h3>The AI</h3><p>Powered by your knowledge base, it answers questions, handles objections, and reads intent.</p></div>
+      <div class="step reveal"><div class="num">3</div><h3>The Route</h3><p>It sends each lead to the right outcome &mdash; buy the product, or sign up on the business side under you.</p></div>
+      <div class="step reveal"><div class="num">4</div><h3>The Follow-up</h3><p>Fence-sitters and no-shows get retargeted with smart, timed nudges until they're ready.</p></div>
+      <div class="step reveal"><div class="num">5</div><h3>The Dashboard</h3><p>Watch sign-ups, sales volume, and your whole downline tree update in real time.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow">The toolkit</span>
+      <h2>Everything you need to rank up</h2>
+      <p>Built around the way network marketing actually works &mdash; duplication, follow-up, and team momentum.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="card reveal">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2.5"/><circle cx="12" cy="6" r="2"/><path d="M12 8v3"/><path d="M8.5 16h.01M15.5 16h.01"/><path d="M3 14H1.5M22.5 14H21"/></svg></div>
+        <h3>AI Chat Closer</h3><p>A conversational agent that qualifies, educates, and closes &mdash; trained on your products and your personal story.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v3M14 21h3M21 21v.01"/></svg></div>
+        <h3>QR Funnels</h3><p>Generate unique QR codes for every rep, post, or event &mdash; each one opens a branded landing page and live AI chat.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ic"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.8 15.6 6.4M8.4 13.2 15.6 17.6"/></svg></div>
+        <h3>Knowledge Graph</h3><p>RAG-powered answers grounded in your company's real product, pricing, and compliance docs &mdash; no made-up claims.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M13 2 4.5 13H11l-1 9 8.5-11H12l1-9z"/></svg></div>
+        <h3>Smart Follow-up</h3><p>Automatic, well-timed re-engagement for the maybes and ghosts &mdash; so no warm lead ever slips away.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v5"/><path d="M6 16v-3h12v3"/></svg></div>
+        <h3>Team Tree Dashboard</h3><p>A live hierarchy view of your downline &mdash; see sign-ups, volume, and value of every sale, by leg and by person.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><path d="M10.5 9.5H4a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h6.5a1 1 0 0 0 1-1v-9.5a1 1 0 0 0-1-1z"/><path d="M21 14.5h-4.5a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1H20a1 1 0 0 0 1-1z"/></svg></div>
+        <h3>Plug-in Integrations</h3><p>Connect your back office, CRM, and sign-up flows so every conversion lands under the right sponsor automatically.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section class="dash" id="dashboard">
+  <div class="wrap dash-grid">
+    <div class="reveal">
+      <span class="eyebrow">Master Dashboard</span>
+      <h2>See your whole organization in one tree.</h2>
+      <p>Track every scan, sign-up, and sale as it happens. Drill into any leg of your downline and watch volume and rank advancement build in real time.</p>
+      <ul>
+        <li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Live tree view of your full team hierarchy</li>
+        <li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Sign-ups, sales volume &amp; value per rep</li>
+        <li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Auto-attribution to the right sponsor</li>
+        <li><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Rank progress &amp; momentum alerts</li>
+      </ul>
+    </div>
+    <div class="dash-vis reveal">
+      <div class="head"><b>Team Performance</b><span>&#9679; Live</span></div>
+      <div class="kpis">
+        <div class="kpi"><b data-count="248">0</b><span>New sign-ups</span></div>
+        <div class="kpi"><b data-count="84" data-prefix="$" data-suffix="k">0</b><span>Volume MTD</span></div>
+        <div class="kpi"><b data-count="6">0</b><span>Rank-ups</span></div>
+      </div>
+      <div class="tree">
+        <div class="node"><span class="dot" style="background:var(--green-bright)"></span><b>You</b><em>$84,200 vol</em></div>
+        <div class="node child"><span class="dot" style="background:var(--green)"></span><b>Sofia R.</b><em>42 signups</em></div>
+        <div class="node child2"><span class="dot" style="background:var(--teal-500)"></span><b>Marcus L.</b><em>$11,400</em></div>
+        <div class="node child2"><span class="dot" style="background:var(--teal-500)"></span><b>Aisha K.</b><em>$7,900</em></div>
+        <div class="node child"><span class="dot" style="background:var(--green)"></span><b>Diego M.</b><em>31 signups</em></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="tnotes" id="stories">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow">From the field</span>
+      <h2>Reps are ranking up faster</h2>
+      <p>What happens when follow-up never falls through the cracks.</p>
+    </div>
+    <div class="quotes">
+      <div class="quote reveal">
+        <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        <p>"I went from manually DMing 30 people a day to letting the AI handle every scan. My follow-up used to be my weakness &mdash; now it's my edge. Signed 11 new reps last month."</p>
+        <div class="who"><div class="av">TM</div><div><b>Tara M.</b><span>Wellness brand &middot; 2 yrs in</span></div></div>
+      </div>
+      <div class="quote reveal">
+        <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        <p>"My whole downline runs the same QR funnel now. Duplication finally feels real because everyone has the same closer in their pocket. The tree dashboard is addictive."</p>
+        <div class="who"><div class="av">JC</div><div><b>James C.</b><span>Team builder &middot; Diamond</span></div></div>
+      </div>
+      <div class="quote reveal">
+        <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        <p>"The AI answers the exact objections I used to fumble. Prospects feel heard, and the ones who aren't ready get nurtured automatically. I just show up for the warm ones."</p>
+        <div class="who"><div class="av">PN</div><div><b>Priya N.</b><span>Nutrition &middot; part-time</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <div class="wrap">
+    <div class="cta-box reveal" id="cta">
+      <div class="glow"></div>
+      <h2>Your AI recruiter is <em>ready to work.</em></h2>
+      <p>Spin up your QR funnel, train it on your products in minutes, and let it start closing while you build relationships. No code, no cold DMs.</p>
+      <div class="hero-cta">
+        <a href="#" class="btn btn-green">Start free &rarr;</a>
+        <a href="#" class="btn btn-ghost" style="border-color:rgba(255,255,255,.5);color:#fff">Book a demo</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a href="#" class="brand" style="color:#fff"><span class="chev"><span></span><span></span><span></span></span><b>Rankhackers</b><i style="color:var(--green-bright)">.io</i></a>
+        <p>The AI lead engine that helps network marketers attract, close, and duplicate &mdash; without the burnout.</p>
+      </div>
+      <div><h4>Product</h4><ul><li><a href="#how">How it works</a></li><li><a href="#features">Features</a></li><li><a href="#dashboard">Dashboard</a></li><li><a href="#">Integrations</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="#">About</a></li><li><a href="#stories">Stories</a></li><li><a href="#">Pricing</a></li><li><a href="#">Contact</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li><li><a href="#">Compliance</a></li></ul></div>
+    </div>
+    <div class="foot-bot">
+      <span>&copy; 2026 Rankhackers.io &middot; All rights reserved.</span>
+      <span>Income results vary. Rankhackers.io is a marketing tool and does not guarantee earnings.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // staggered grid reveals
+  document.querySelectorAll('.steps,.feat-grid,.quotes,.menu-track').forEach(function(g){
+    g.querySelectorAll('.reveal').forEach(function(el,i){ el.style.transitionDelay=(i*90)+'ms'; });
+  });
+
+  // scroll reveal
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  },{threshold:.14});
+  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+
+  // count-up numbers
+  function countUp(el){
+    var target=parseFloat(el.dataset.count),
+        pre=el.dataset.prefix||'', suf=el.dataset.suffix||'',
+        dur=1500, start=null;
+    function frame(t){
+      if(!start) start=t;
+      var p=Math.min((t-start)/dur,1), eased=1-Math.pow(1-p,3),
+          val=Math.round(target*eased);
+      el.textContent=pre+val+suf;
+      if(p<1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  var cio=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if(e.isIntersecting){ countUp(e.target); cio.unobserve(e.target); } });
+  },{threshold:.6});
+  document.querySelectorAll('[data-count]').forEach(function(el){ cio.observe(el); });
+
+  // nav shadow on scroll
+  var navEl=document.querySelector('nav');
+  window.addEventListener('scroll',function(){ navEl.classList.toggle('scrolled', window.scrollY>20); });
+
+  // category menu: arrow scrolling + end-state disabling
+  (function(){
+    var track=document.getElementById('menuTrack'),
+        prev=document.getElementById('mPrev'),
+        next=document.getElementById('mNext');
+    if(!track) return;
+    function step(){ return Math.min(track.clientWidth*0.8, 380); }
+    function update(){
+      prev.disabled = track.scrollLeft < 8;
+      next.disabled = track.scrollLeft > track.scrollWidth - track.clientWidth - 8;
+    }
+    prev.addEventListener('click',function(){ track.scrollBy({left:-step(),behavior:'smooth'}); });
+    next.addEventListener('click',function(){ track.scrollBy({left:step(),behavior:'smooth'}); });
+    track.addEventListener('scroll',update,{passive:true});
+    window.addEventListener('resize',update);
+    update();
+  })();
+
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // rotating hero headline (ways2well-style)
+  (function(){
+    var hEl=document.getElementById('heroHead'); if(!hEl || reduceMotion) return;
+    var lines=[
+      'Stop chasing prospects.<br><em>Let AI close them.</em>',
+      'Your funnel never sleeps.<br><em>Even when you do.</em>',
+      'One QR code.<br><em>A whole team, built.</em>'
+    ];
+    var i=0;
+    setInterval(function(){
+      hEl.style.opacity='0'; hEl.style.transform='translateY(14px)';
+      setTimeout(function(){
+        i=(i+1)%lines.length; hEl.innerHTML=lines[i];
+        hEl.style.opacity='1'; hEl.style.transform='none';
+      },520);
+    },4400);
+  })();
+</script>
+</body>
+</html>

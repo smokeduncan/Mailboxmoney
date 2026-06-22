@@ -1,0 +1,331 @@
+<?xml version="1.0" encoding="UTF 8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1040" role="img" aria labelledby="title desc">
+ <title id="title">RankHackers.io System Architecture   Animated Flow</title>
+ <desc id="desc">Animated diagram showing QR entry through AI chat, routing, Hermes policy engine, and master dashboard convergence.</desc>
+
+ <defs>
+ <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0%" stop color="#0C1118"/>
+ <stop offset="100%" stop color="#0A0E15"/>
+ </linearGradient>
+ <linearGradient id="nodeGrad" x1="0" y1="0" x2="1" y2="1">
+ <stop offset="0%" stop color="#152232"/>
+ <stop offset="100%" stop color="#111A26"/>
+ </linearGradient>
+ <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="0">
+ <stop offset="0%" stop color="#1CA7EC"/>
+ <stop offset="100%" stop color="#5CC4F5"/>
+ </linearGradient>
+ <linearGradient id="hermesGrad" x1="0" y1="0" x2="1" y2="1">
+ <stop offset="0%" stop color="#1A3A52"/>
+ <stop offset="100%" stop color="#12283A"/>
+ </linearGradient>
+ <filter id="glow" x=" 40%" y=" 40%" width="180%" height="180%">
+ <feGaussianBlur stdDeviation="4" result="blur"/>
+ <feMerge>
+ <feMergeNode in="blur"/>
+ <feMergeNode in="SourceGraphic"/>
+ </feMerge>
+ </filter>
+ <filter id="softShadow" x=" 20%" y=" 20%" width="140%" height="140%">
+ <feDropShadow dx="0" dy="4" stdDeviation="6" flood color="#000" flood opacity="0.45"/>
+ </filter>
+ <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+ <path d="M0,0 L8,4 L0,8 Z" fill="#5CC4F5"/>
+ </marker>
+ <marker id="arrowDim" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+ <path d="M0,0 L8,4 L0,8 Z" fill="#3D8EB5" opacity="0.7"/>
+ </marker>
+
+ <!   Flow paths for animateMotion particles   >
+ <path id="path entry" d="M 700 95 L 700 125" fill="none"/>
+ <path id="path funnel" d="M 700 175 L 700 205" fill="none"/>
+ <path id="path chat" d="M 700 275 L 700 305" fill="none"/>
+ <path id="path rag" d="M 530 240 L 620 240" fill="none"/>
+ <path id="path rebuttal" d="M 870 240 L 780 240" fill="none"/>
+ <path id="path route" d="M 700 375 L 700 405" fill="none"/>
+ <path id="path purchase" d="M 700 455 C 700 480 520 500 520 530" fill="none"/>
+ <path id="path signup" d="M 700 455 L 700 530" fill="none"/>
+ <path id="path nurture" d="M 700 455 C 700 480 880 500 880 530" fill="none"/>
+ <path id="path hermes" d="M 880 575 L 880 605" fill="none"/>
+ <path id="path dash p" d="M 520 575 C 520 700 700 760 700 785" fill="none"/>
+ <path id="path dash s" d="M 700 575 L 700 785" fill="none"/>
+ <path id="path dash f" d="M 620 730 L 680 770" fill="none"/>
+ <path id="path dash v" d="M 820 730 L 740 770" fill="none"/>
+ <path id="path tree" d="M 700 835 L 700 865" fill="none"/>
+ </defs>
+
+ <style>
+ @keyframes dashFlow {
+ to { stroke dashoffset:  24; }
+ }
+ @keyframes nodePulse {
+ 0%, 100% { filter: url(#softShadow); stroke: #2A4A62; }
+ 50% { filter: url(#glow); stroke: #5CC4F5; }
+ }
+ @keyframes nodePulseAccent {
+ 0%, 100% { filter: url(#softShadow); stroke: #1CA7EC; }
+ 50% { filter: url(#glow); stroke: #5CC4F5; }
+ }
+ @keyframes hermesPulse {
+ 0%, 100% { stroke: #1CA7EC; }
+ 50% { stroke: #5CC4F5; filter: url(#glow); }
+ }
+ @keyframes fadeLabel {
+ 0%, 18% { opacity: 0.55; }
+ 25%, 75% { opacity: 1; }
+ 82%, 100% { opacity: 0.55; }
+ }
+ @keyframes particleGlow {
+ 0%, 100% { opacity: 0.2; r: 3; }
+ 50% { opacity: 1; r: 5; }
+ }
+ .flow line {
+ fill: none;
+ stroke: #3D8EB5;
+ stroke width: 2;
+ stroke dasharray: 8 4;
+ marker end: url(#arrowDim);
+ animation: dashFlow 1.2s linear infinite;
+ }
+ .flow line accent {
+ fill: none;
+ stroke: url(#accentGrad);
+ stroke width: 2.5;
+ stroke dasharray: 10 5;
+ marker end: url(#arrow);
+ animation: dashFlow 1s linear infinite;
+ }
+ .node box { animation: nodePulse 4s ease in out infinite; }
+ .node box accent { animation: nodePulseAccent 4s ease in out infinite; }
+ .node box hermes { animation: hermesPulse 3.5s ease in out infinite; }
+ .zone label { font family: Montserrat, Segoe UI, sans serif; font size: 11px; fill: #5CC4F5; letter spacing: 0.18em; text transform: uppercase; font weight: 600; }
+ .title { font family: Montserrat, Segoe UI, sans serif; font size: 26px; fill: #EAF1F8; font weight: 700; }
+ .subtitle { font family: Montserrat, Segoe UI, sans serif; font size: 13px; fill: #9DB1C4; }
+ .node text { font family: Montserrat, Segoe UI, sans serif; font size: 13px; fill: #EAF1F8; font weight: 600; text anchor: middle; }
+ .node sub { font family: Montserrat, Segoe UI, sans serif; font size: 10px; fill: #9DB1C4; text anchor: middle; }
+ .legend text { font family: Montserrat, Segoe UI, sans serif; font size: 11px; fill: #9DB1C4; }
+ .particle { fill: #5CC4F5; animation: particleGlow 1.5s ease in out infinite; }
+
+ /* Staggered pulse timing along the journey */
+ </style>
+
+ <!   Background   >
+ <rect width="1400" height="1040" fill="url(#bgGrad)"/>
+ <ellipse cx="200" cy="120" rx="180" ry="120" fill="#1CA7EC" opacity="0.06"/>
+ <ellipse cx="1200" cy="900" rx="220" ry="140" fill="#5CC4F5" opacity="0.05"/>
+
+ <!   Header   >
+ <text x="700" y="42" class="title" text anchor="middle">RankHackers.io   System Architecture</text>
+ <text x="700" y="64" class="subtitle" text anchor="middle">Live flow: entry   AI   routing   Hermes   dashboard</text>
+
+ <!   Zone labels   >
+ <text x="90" y="100" class="zone label">1. Entry</text>
+ <text x="90" y="250" class="zone label">2. AI Layer</text>
+ <text x="90" y="450" class="zone label">3. Routing</text>
+ <text x="90" y="650" class="zone label">4. Hermes</text>
+ <text x="90" y="850" class="zone label">5. Dashboard</text>
+
+ <!   ========== CONNECTORS ==========   >
+ <g id="connectors">
+ <path class="flow line accent" d="M 700 95 L 700 125"/>
+ <path class="flow line accent" d="M 700 175 L 700 205"/>
+ <path class="flow line" d="M 530 240 L 620 240"/>
+ <path class="flow line" d="M 870 240 L 780 240"/>
+ <path class="flow line accent" d="M 700 275 L 700 305"/>
+ <path class="flow line accent" d="M 700 375 L 700 405"/>
+ <path class="flow line" d="M 700 455 C 700 480 520 500 520 530"/>
+ <path class="flow line accent" d="M 700 455 L 700 530"/>
+ <path class="flow line" d="M 700 455 C 700 480 880 500 880 530"/>
+ <path class="flow line accent" d="M 880 575 L 880 605"/>
+ <!   Hermes fan out   >
+ <path class="flow line" d="M 880 645 C 880 670 620 690 620 710"/>
+ <path class="flow line" d="M 880 645 C 880 670 820 690 820 710"/>
+ <path class="flow line" d="M 880 645 L 980 710"/>
+ <path class="flow line" d="M 880 645 C 880 670 1080 690 1080 710"/>
+ <path class="flow line" d="M 880 645 C 880 670 1180 690 1180 710"/>
+ <!   Converge to dashboard   >
+ <path class="flow line accent" d="M 520 575 L 620 760 L 700 785"/>
+ <path class="flow line accent" d="M 700 575 L 700 785"/>
+ <path class="flow line" d="M 620 750 L 680 770"/>
+ <path class="flow line" d="M 820 750 L 740 770"/>
+ <path class="flow line accent" d="M 700 835 L 700 865"/>
+ </g>
+
+ <!   ========== ANIMATED PARTICLES ==========   >
+ <g id="particles">
+ <circle class="particle" r="4">
+ <animateMotion dur="3s" repeatCount="indefinite" begin="0s">
+ <mpath href="#path entry"/>
+ </animateMotion>
+ </circle>
+ <circle class="particle" r="4">
+ <animateMotion dur="3s" repeatCount="indefinite" begin="0.4s">
+ <mpath href="#path funnel"/>
+ </animateMotion>
+ </circle>
+ <circle class="particle" r="3.5">
+ <animateMotion dur="3s" repeatCount="indefinite" begin="0.9s">
+ <mpath href="#path rag"/>
+ </animateMotion>
+ </circle>
+ <circle class="particle" r="3.5">
+ <animateMotion dur="3s" repeatCount="indefinite" begin="1.1s">
+ <mpath href="#path rebuttal"/>
+ </animateMotion>
+ </circle>
+ <circle class="particle" r="4">
+ <animateMotion dur="3s" repeatCount="indefinite" begin="1.4s">
+ <mpath href="#path chat"/>
+ </animateMotion>
+ </circle>
+ <circle class="particle" r="4">
+ <animateMotion dur="3s" repeatCount="indefinite" begin="1.8s">
+ <mpath href="#path route"/>
+ </animateMotion>
+ </circle>
+ <circle class="particle" r="3.5">
+ <animateMotion dur="4s" repeatCount="indefinite" begin="2.2s">
+ <mpath href="#path nurture"/>
+ </animateMotion>
+ </circle>
+ <circle class="particle" r="4">
+ <animateMotion dur="4s" repeatCount="indefinite" begin="2.8s">
+ <mpath href="#path hermes"/>
+ </animateMotion>
+ </circle>
+ <circle class="particle" r="3.5">
+ <animateMotion dur="5s" repeatCount="indefinite" begin="3.4s">
+ <mpath href="#path dash p"/>
+ </animateMotion>
+ </circle>
+ <circle class="particle" r="3.5">
+ <animateMotion dur="5s" repeatCount="indefinite" begin="3.6s">
+ <mpath href="#path dash s"/>
+ </animateMotion>
+ </circle>
+ <circle class="particle" r="4">
+ <animateMotion dur="5s" repeatCount="indefinite" begin="4.2s">
+ <mpath href="#path tree"/>
+ </animateMotion>
+ </circle>
+ </g>
+
+ <!   ========== NODES ==========   >
+ <g id="nodes">
+ <!   Entry   >
+ <g>
+ <rect class="node box" style="animation delay:0s" x="610" y="70" width="180" height="50" rx="14" fill="url(#nodeGrad)" stroke="#2A4A62" stroke width="1.5" filter="url(#softShadow)"/>
+ <text x="700" y="95" class="node text">QR / referral link</text>
+ <text x="700" y="110" class="node sub">scan or click</text>
+ </g>
+
+ <g>
+ <rect class="node box" style="animation delay:0.3s" x="610" y="150" width="180" height="50" rx="14" fill="url(#nodeGrad)" stroke="#2A4A62" stroke width="1.5"/>
+ <text x="700" y="180" class="node text">/r/[slug] funnel</text>
+ </g>
+
+ <!   AI support   >
+ <g>
+ <rect class="node box" style="animation delay:0.6s" x="400" y="215" width="130" height="50" rx="14" fill="url(#nodeGrad)" stroke="#2A4A62" stroke width="1.5"/>
+ <text x="465" y="245" class="node text">RAG + knowledge</text>
+ </g>
+ <g>
+ <rect class="node box" style="animation delay:0.7s" x="870" y="215" width="130" height="50" rx="14" fill="url(#nodeGrad)" stroke="#2A4A62" stroke width="1.5"/>
+ <text x="935" y="245" class="node text">Rebuttal library</text>
+ </g>
+
+ <!   Chat hub   >
+ <g>
+ <rect class="node box accent" style="animation delay:0.9s" x="590" y="220" width="220" height="55" rx="16" fill="url(#nodeGrad)" stroke="#1CA7EC" stroke width="2"/>
+ <text x="700" y="245" class="node text">AI chat</text>
+ <text x="700" y="262" class="node sub">qualify   educate   detect intent</text>
+ </g>
+
+ <!   Routing   >
+ <g>
+ <rect class="node box accent" style="animation delay:1.2s" x="590" y="320" width="220" height="55" rx="16" fill="url(#nodeGrad)" stroke="#1CA7EC" stroke width="2"/>
+ <text x="700" y="345" class="node text">Routing decision</text>
+ <text x="700" y="362" class="node sub">purchase   signup   nurture</text>
+ </g>
+
+ <!   Outcomes   >
+ <g>
+ <rect class="node box" style="animation delay:1.5s" x="430" y="530" width="180" height="50" rx="14" fill="url(#nodeGrad)" stroke="#2A4A62" stroke width="1.5"/>
+ <text x="520" y="560" class="node text">Product purchase</text>
+ </g>
+ <g>
+ <rect class="node box" style="animation delay:1.6s" x="610" y="530" width="180" height="50" rx="14" fill="url(#nodeGrad)" stroke="#2A4A62" stroke width="1.5"/>
+ <text x="700" y="560" class="node text">Business signup</text>
+ </g>
+ <g>
+ <rect class="node box" style="animation delay:1.7s" x="790" y="530" width="180" height="50" rx="14" fill="url(#nodeGrad)" stroke="#2A4A62" stroke width="1.5"/>
+ <text x="880" y="560" class="node text">Nurture</text>
+ </g>
+
+ <!   Hermes   >
+ <g>
+ <rect class="node box hermes" style="animation delay:2s" x="770" y="610" width="220" height="60" rx="16" fill="url(#hermesGrad)" stroke="#1CA7EC" stroke width="2.5"/>
+ <text x="880" y="636" class="node text">Hermes policy engine</text>
+ <text x="880" y="653" class="node sub">allowed   approval   blocked</text>
+ </g>
+
+ <!   Hermes outputs   >
+ <g>
+ <rect class="node box" style="animation delay:2.3s" x="530" y="710" width="180" height="44" rx="12" fill="url(#nodeGrad)" stroke="#2A4A62" stroke width="1.5"/>
+ <text x="620" y="737" class="node text">Email / SMS follow up</text>
+ </g>
+ <g>
+ <rect class="node box" style="animation delay:2.4s" x="730" y="710" width="180" height="44" rx="12" fill="url(#nodeGrad)" stroke="#2A4A62" stroke width="1.5"/>
+ <text x="820" y="737" class="node text">AI voice call</text>
+ </g>
+ <g>
+ <rect class="node box" style="animation delay:2.5s" x="900" y="710" width="160" height="44" rx="12" fill="url(#nodeGrad)" stroke="#2A4A62" stroke width="1.5"/>
+ <text x="980" y="737" class="node text">Owner approval queue</text>
+ </g>
+ <g>
+ <rect class="node box" style="animation delay:2.6s" x="1000" y="710" width="160" height="44" rx="12" fill="url(#nodeGrad)" stroke="#2A4A62" stroke width="1.5"/>
+ <text x="1080" y="737" class="node text">Audit log</text>
+ </g>
+ <g>
+ <rect class="node box" style="animation delay:2.7s" x="1100" y="710" width="160" height="44" rx="12" fill="url(#nodeGrad)" stroke="#2A4A62" stroke width="1.5"/>
+ <text x="1180" y="737" class="node text">Nas connector</text>
+ </g>
+
+ <!   Dashboard   >
+ <g>
+ <rect class="node box accent" style="animation delay:3s" x="560" y="790" width="280" height="55" rx="16" fill="url(#nodeGrad)" stroke="#1CA7EC" stroke width="2"/>
+ <text x="700" y="815" class="node text">Master dashboard</text>
+ <text x="700" y="832" class="node sub">converges purchases   signups   follow ups   calls</text>
+ </g>
+
+ <g>
+ <rect class="node box accent" style="animation delay:3.4s" x="560" y="870" width="280" height="55" rx="16" fill="url(#nodeGrad)" stroke="#5CC4F5" stroke width="2.5"/>
+ <text x="700" y="895" class="node text">Team tree + KPIs</text>
+ <text x="700" y="912" class="node sub">sign ups   volume   sale value   rank progress</text>
+ </g>
+ </g>
+
+ <!   Subsystems legend   >
+ <g transform="translate(980, 80)">
+ <rect x="0" y="0" width="360" height="230" rx="16" fill="#111A26" stroke="#2A4A62" stroke width="1" opacity="0.95"/>
+ <text x="20" y="28" class="zone label">Subsystems</text>
+ <text x="20" y="52" class="legend text">  Frontend: marketing, funnel, chat, dashboard</text>
+ <text x="20" y="72" class="legend text">  Backend API: chat, conversions, Hermes, calls</text>
+ <text x="20" y="92" class="legend text">  Database: Postgres + Prisma + pgvector</text>
+ <text x="20" y="112" class="legend text">  AI layer: RAG, intent, rebuttal matching</text>
+ <text x="20" y="132" class="legend text">  Hermes: policy, approvals, audit logging</text>
+ <text x="20" y="152" class="legend text">  Compliance: consent records, disclosures</text>
+ <text x="20" y="172" class="legend text">  Integrations: official connectors (Nas first)</text>
+ <line x1="20" y1="190" x2="340" y2="190" stroke="#2A4A62"/>
+ <circle cx="32" cy="210" r="5" fill="#5CC4F5">
+ <animate attributeName="opacity" values="0.3;1;0.3" dur="1.5s" repeatCount="indefinite"/>
+ </circle>
+ <text x="48" y="214" class="legend text">Animated dots = live data / action flow</text>
+ </g>
+
+ <!   Build shape note   >
+ <g transform="translate(40, 960)">
+    <text class="legend text">First build: single Next.js app (App Router + TypeScript) with integration logic behind interfaces</text>
+ </g>
+</svg>

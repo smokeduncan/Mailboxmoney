@@ -1,0 +1,20 @@
+---
+description: Rankhackers Nas.com/Nas.io connector rules
+alwaysApply: true
+---
+
+# Nas Connector Rules
+
+Rankhackers.io does not use Zapier or webhook-only glue as the core Nas.com/Nas.io integration.
+
+- Use official/partner Nas API access only (`NAS_API_BASE_URL`, `NAS_API_TOKEN`, `NAS_COMMUNITY_ID`).
+- Require HTTPS for `NAS_API_BASE_URL` before any bearer token is used.
+- Return `not_connected` when official credentials are missing.
+- Keep all Nas logic inside `src/lib/integrations/`.
+- Do not scrape Nas.com/Nas.io.
+- Do not reverse-engineer private endpoints.
+- Do not use hidden browser automation.
+- Do not treat Nas as source of truth for referrals, QR links, sponsor attribution, CRM, compliance, team tree, or Hermes permissions.
+- The app must remain fully functional without Nas connected.
+- Hermes cannot take external Nas actions without owner approval.
+- Never log or return `NAS_API_TOKEN` in API responses, dashboard payloads, or audit detail.

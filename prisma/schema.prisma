@@ -1,0 +1,655 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+  extensions        = [vector]
+}
+
+enum UserRole {
+  REP
+  ADMIN
+  OWNER
+}
+
+enum FunnelSessionStatus {
+  active
+  converted
+  nurture
+  closed
+}
+
+enum ConversionType {
+  purchase
+  signup
+  lead
+  book_call
+  nurture
+}
+
+enum FollowUpChannel {
+  email
+  sms
+  voice
+}
+
+enum FollowUpStatus {
+  pending
+  sent
+  failed
+  cancelled
+}
+
+enum OutboundMessageStatus {
+  draft
+  pending_approval
+  approved
+  sent
+  failed
+  rejected
+  cancelled
+}
+
+enum AiCallStatus {
+  draft
+  pending_approval
+  approved
+  scheduled
+  ringing
+  in_progress
+  completed
+  failed
+  cancelled
+}
+
+enum HermesActionLevel {
+  observe
+  draft
+  recommend
+  execute_with_limits
+  approval_required
+  forbidden
+}
+
+enum HermesActionStatus {
+  pending
+  allowed
+  approval_required
+  blocked
+  executed
+  failed
+}
+
+enum HermesApprovalStatus {
+  pending
+  approved
+  rejected
+}
+
+enum IntegrationProvider {
+  nas
+}
+
+enum IntegrationStatus {
+  not_connected
+  misconfigured
+  connected
+  error
+  unsupported
+}
+
+enum KnowledgeDocCategory {
+  product
+  opportunity
+  faq
+  disclaimer
+  rebuttal
+}
+
+enum LeadPipelineStage {
+  new
+  engaged
+  hot
+  booked
+  purchased
+  joined
+  nurture
+  closed
+  do_not_contact
+}
+
+enum LeadIntentClass {
+  product_buyer
+  business_prospect
+  existing_rep
+  support
+  skeptical
+  nurture
+  unknown
+}
+
+enum LeadScoreBand {
+  hot
+  warm
+  cold
+}
+
+enum LeadTaskStatus {
+  pending
+  completed
+  cancelled
+}
+
+enum CampaignAssetType {
+  post
+  email
+  sms
+  ad
+  script
+  image
+  qr
+  landing_copy
+}
+
+enum CampaignComplianceStatus {
+  draft
+  needs_review
+  approved
+  rejected
+  archived
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  role      UserRole @default(REP)
+  sponsorId String?
+  sponsor   User?    @relation("TeamTree", fields: [sponsorId], references: [id])
+  downline  User[]   @relation("TeamTree")
+  profile   RepProfile?
+  conversionsSponsored Conversion[] @relation("ConversionSponsor")
+  hermesAuthorization HermesAuthorization?
+  ownedCampaignAssets CampaignAsset[] @relation("CampaignAssetOwner")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model RepProfile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  slug        String   @unique
+  displayName String
+  story       String?
+  qrCodeUrl   String?
+  sessions    FunnelSession[]
+  leadProfiles LeadProfile[]
+  consentRecords ConsentRecord[]
+  outboundMessages OutboundMessage[]
+  aiCalls          AiCall[]
+  campaignAssets   CampaignAsset[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model FunnelSession {
+  id           String              @id @default(cuid())
+  repProfileId String
+  repProfile   RepProfile          @relation(fields: [repProfileId], references: [id], onDelete: Cascade)
+  phone        String?
+  intent       String?
+  status       FunnelSessionStatus @default(active)
+  messages     Message[]
+  conversions  Conversion[]
+  followUpJobs FollowUpJob[]
+  aiCalls      AiCall[]
+  leadProfile  LeadProfile?
+  consentRecords ConsentRecord[]
+  outboundMessages OutboundMessage[]
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+}
+
+model Message {
+  id        String        @id @default(cuid())
+  sessionId String
+  session   FunnelSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role      String
+  content   String
+  createdAt DateTime      @default(now())
+}
+
+model Conversion {
+  id        String         @id @default(cuid())
+  sessionId String?
+  session   FunnelSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  type      ConversionType
+  amount    Float?
+  volume    Float?
+  sponsorId String
+  sponsor   User           @relation("ConversionSponsor", fields: [sponsorId], references: [id])
+  createdAt DateTime       @default(now())
+
+  @@unique([sessionId, type])
+}
+
+model KnowledgeDoc {
+  id        String               @id @default(cuid())
+  title     String
+  category  KnowledgeDocCategory
+  content   String
+  source    String
+  chunks    KnowledgeChunk[]
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
+}
+
+model KnowledgeChunk {
+  id             String                       @id @default(cuid())
+  knowledgeDocId String
+  knowledgeDoc   KnowledgeDoc                 @relation(fields: [knowledgeDocId], references: [id], onDelete: Cascade)
+  chunkIndex     Int
+  content        String
+  embedding      Unsupported("vector(1536)")?
+  embeddedAt     DateTime?
+  createdAt      DateTime                     @default(now())
+  updatedAt      DateTime                     @updatedAt
+
+  @@unique([knowledgeDocId, chunkIndex])
+  @@index([knowledgeDocId])
+}
+
+model FollowUpJob {
+  id            String          @id @default(cuid())
+  sessionId     String
+  session       FunnelSession   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  scheduledAt   DateTime
+  channel       FollowUpChannel
+  status        FollowUpStatus  @default(pending)
+  sequenceKey   String?
+  stepIndex     Int?
+  scheduledBy   String?
+  processedAt   DateTime?
+  failureReason String?
+  createdAt     DateTime        @default(now())
+  outboundMessage OutboundMessage?
+  aiCall          AiCall?
+
+  @@unique([sessionId, sequenceKey, stepIndex])
+  @@index([status, scheduledAt])
+}
+
+model OutboundMessage {
+  id             String                @id @default(cuid())
+  sessionId      String
+  session        FunnelSession         @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  leadProfileId  String?
+  leadProfile    LeadProfile?          @relation(fields: [leadProfileId], references: [id], onDelete: SetNull)
+  repProfileId   String
+  repProfile     RepProfile            @relation(fields: [repProfileId], references: [id], onDelete: Cascade)
+  followUpJobId  String?               @unique
+  followUpJob    FollowUpJob?          @relation(fields: [followUpJobId], references: [id], onDelete: SetNull)
+  hermesActionId String?
+  channel        FollowUpChannel
+  status         OutboundMessageStatus @default(pending_approval)
+  recipient      String
+  subject        String?
+  body           String
+  optOutAppended Boolean               @default(false)
+  sentAt         DateTime?
+  failureReason  String?
+  providerRef    String?
+  createdBy      String
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  @@index([sessionId, createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
+  @@index([hermesActionId])
+}
+
+model Rebuttal {
+  id             String   @id @default(cuid())
+  title          String
+  tags           String[]
+  script         String
+  complianceNote String?
+  usageCount     Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model AiCall {
+  id                String        @id @default(cuid())
+  sessionId         String
+  session           FunnelSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  leadProfileId     String?
+  leadProfile       LeadProfile?  @relation(fields: [leadProfileId], references: [id], onDelete: SetNull)
+  repProfileId      String
+  repProfile        RepProfile    @relation(fields: [repProfileId], references: [id], onDelete: Cascade)
+  followUpJobId     String?       @unique
+  followUpJob       FollowUpJob?  @relation(fields: [followUpJobId], references: [id], onDelete: SetNull)
+  hermesActionId    String?
+  phone             String
+  script            String        @default("")
+  status            AiCallStatus  @default(draft)
+  outcome           String?
+  durationSec       Int?
+  transcriptSummary String?
+  rebuttalIds       String[]
+  failureReason     String?
+  providerRef       String?
+  scheduledAt       DateTime
+  approvedAt        DateTime?
+  startedAt         DateTime?
+  endedAt           DateTime?
+  completedAt       DateTime?
+  transcriptText    String?
+  disposition       String?
+  nextStep          String?
+  recordedBy        String?
+  outcomeNotes      String?
+  createdBy         String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([sessionId, createdAt(sort: Desc)])
+  @@index([status, scheduledAt])
+}
+
+model ApprovedClaim {
+  id        String   @id @default(cuid())
+  category  String
+  claimText String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ComplianceReview {
+  id         String   @id @default(cuid())
+  entityType String
+  entityId   String
+  status     String
+  notes      String?
+  reviewedBy String?
+  createdAt  DateTime @default(now())
+}
+
+model ConsentRecord {
+  id            String         @id @default(cuid())
+  sessionId     String?
+  session       FunnelSession? @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  leadProfileId String?
+  leadProfile   LeadProfile?   @relation(fields: [leadProfileId], references: [id], onDelete: SetNull)
+  repProfileId  String?
+  repProfile    RepProfile?    @relation(fields: [repProfileId], references: [id], onDelete: SetNull)
+  channel       String
+  granted       Boolean
+  source        String
+  capturedText  String?
+  context       Json?
+  recordedBy    String?
+  revokedAt     DateTime?
+  createdAt     DateTime       @default(now())
+
+  @@index([sessionId, channel, createdAt(sort: Desc)])
+  @@index([leadProfileId, createdAt(sort: Desc)])
+  @@index([repProfileId, createdAt(sort: Desc)])
+}
+
+model LeadProfile {
+  id               String            @id @default(cuid())
+  sessionId        String            @unique
+  session          FunnelSession     @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  repProfileId     String
+  repProfile       RepProfile        @relation(fields: [repProfileId], references: [id], onDelete: Cascade)
+  displayName      String?
+  email            String?
+  phone            String?
+  location         String?
+  timezone         String?
+  preferredContact String?
+  pipelineStage    LeadPipelineStage @default(new)
+  intentClass      LeadIntentClass   @default(unknown)
+  score            Int               @default(0)
+  scoreBand        LeadScoreBand     @default(cold)
+  scoreReason      String?
+  summary          String?
+  nextBestAction   String?
+  objections       String[]
+  interestSignals  String[]
+  riskFlags        String[]
+  doNotContact     Boolean           @default(false)
+  repLockedFields  String[]
+  extractions      ConversationExtraction[]
+  stageHistory     LeadStageHistory[]
+  tasks            LeadTask[]
+  notes            LeadNote[]
+  signals          LeadSignal[]
+  consentRecords   ConsentRecord[]
+  outboundMessages OutboundMessage[]
+  aiCalls          AiCall[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([repProfileId])
+  @@index([pipelineStage])
+  @@index([scoreBand])
+}
+
+model ConversationExtraction {
+  id            String      @id @default(cuid())
+  leadProfileId String
+  leadProfile   LeadProfile @relation(fields: [leadProfileId], references: [id], onDelete: Cascade)
+  field         String
+  value         String
+  confidence    Float
+  evidence      String
+  source        String
+  createdAt     DateTime    @default(now())
+
+  @@index([leadProfileId])
+}
+
+model LeadStageHistory {
+  id            String             @id @default(cuid())
+  leadProfileId String
+  leadProfile   LeadProfile        @relation(fields: [leadProfileId], references: [id], onDelete: Cascade)
+  fromStage     LeadPipelineStage?
+  toStage       LeadPipelineStage
+  reason        String?
+  changedBy     String
+  createdAt     DateTime           @default(now())
+
+  @@index([leadProfileId])
+}
+
+model LeadTask {
+  id               String          @id @default(cuid())
+  leadProfileId    String
+  leadProfile      LeadProfile     @relation(fields: [leadProfileId], references: [id], onDelete: Cascade)
+  title            String
+  description      String?
+  channel          FollowUpChannel?
+  status           LeadTaskStatus  @default(pending)
+  requiresConsent  Boolean         @default(false)
+  blockedByConsent Boolean         @default(false)
+  dueAt            DateTime?
+  createdBy        String
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@index([leadProfileId])
+}
+
+model LeadNote {
+  id            String      @id @default(cuid())
+  leadProfileId String
+  leadProfile   LeadProfile @relation(fields: [leadProfileId], references: [id], onDelete: Cascade)
+  content       String
+  author        String
+  createdAt     DateTime    @default(now())
+
+  @@index([leadProfileId])
+}
+
+model LeadSignal {
+  id            String      @id @default(cuid())
+  leadProfileId String
+  leadProfile   LeadProfile @relation(fields: [leadProfileId], references: [id], onDelete: Cascade)
+  signalType    String
+  tag           String
+  evidence      String
+  confidence    Float
+  createdAt     DateTime    @default(now())
+
+  @@index([leadProfileId])
+}
+
+model CampaignAsset {
+  id               String                   @id @default(cuid())
+  ownerUserId      String
+  owner            User                     @relation("CampaignAssetOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  repProfileId     String
+  repProfile       RepProfile               @relation(fields: [repProfileId], references: [id], onDelete: Cascade)
+  funnelSlug       String
+  title            String
+  assetType        CampaignAssetType
+  content          String
+  targetAudience   String?
+  complianceStatus CampaignComplianceStatus @default(draft)
+  createdBy        String
+  updatedBy        String
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
+  revisions        CampaignAssetRevision[]
+  approvals        CampaignApproval[]
+
+  @@index([ownerUserId])
+  @@index([repProfileId])
+  @@index([complianceStatus])
+  @@index([assetType])
+  @@index([funnelSlug])
+}
+
+model CampaignAssetRevision {
+  id               String                    @id @default(cuid())
+  assetId          String
+  asset            CampaignAsset             @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  revisionType     String
+  complianceStatus CampaignComplianceStatus?
+  snapshot         Json
+  changedBy        String
+  notes            String?
+  createdAt        DateTime                  @default(now())
+
+  @@index([assetId, createdAt(sort: Desc)])
+}
+
+model CampaignApproval {
+  id        String        @id @default(cuid())
+  assetId   String
+  asset     CampaignAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  status    String        @default("pending")
+  notes     String?
+  decidedBy String?
+  createdAt DateTime      @default(now())
+
+  @@index([assetId])
+}
+
+model HermesAuthorization {
+  id                     String    @id @default(cuid())
+  ownerUserId            String    @unique
+  owner                  User      @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  allowedActions         Json
+  limits                 Json
+  complianceSettings     Json
+  integrationPermissions Json
+  revokedAt              DateTime?
+  revokedBy              String?
+  revocationReason       String?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+}
+
+model HermesAction {
+  id          String             @id @default(cuid())
+  actionType  String
+  payload     Json
+  status      HermesActionStatus @default(pending)
+  requestedBy String
+  createdAt   DateTime           @default(now())
+  approval    HermesApproval?
+  auditLogs   HermesAuditLog[]
+}
+
+model HermesApproval {
+  id        String               @id @default(cuid())
+  actionId  String               @unique
+  action    HermesAction         @relation(fields: [actionId], references: [id], onDelete: Cascade)
+  status    HermesApprovalStatus @default(pending)
+  decidedBy String?
+  notes     String?
+  createdAt DateTime             @default(now())
+  decidedAt DateTime?
+}
+
+model HermesAuditLog {
+  id          String        @id @default(cuid())
+  ownerUserId String
+  actor       String?
+  actionId    String?
+  action      HermesAction? @relation(fields: [actionId], references: [id], onDelete: SetNull)
+  eventType   String
+  detail      Json
+  createdAt   DateTime      @default(now())
+
+  @@index([ownerUserId, createdAt(sort: Desc)])
+  @@index([actionId, createdAt(sort: Desc)])
+}
+
+model IntegrationConnection {
+  id                    String              @id @default(cuid())
+  provider              IntegrationProvider @unique
+  status                IntegrationStatus   @default(not_connected)
+  credentials           Json?
+  lastError             String?
+  connectedAt           DateTime?
+  lastCheckedAt         DateTime?
+  lastSuccessfulCheckAt DateTime?
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+  nasSyncState          NasSyncState?
+}
+
+model NasSyncState {
+  id               String                @id @default(cuid())
+  connectionId     String                @unique
+  connection       IntegrationConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  lastSyncedAt     DateTime?
+  lastOrdersSyncAt DateTime?
+  lastMembersSyncAt DateTime?
+  cursor           String?
+  state            Json?
+  lastSyncStatus   String?
+  updatedAt        DateTime              @updatedAt
+}
+
+model ExternalEvent {
+  id          String   @id @default(cuid())
+  provider    String
+  eventType   String
+  externalId  String?
+  payload     Json
+  processedAt DateTime?
+  createdAt   DateTime @default(now())
+
+  @@index([provider, externalId])
+}
